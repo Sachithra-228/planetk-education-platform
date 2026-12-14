@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planet K · Staff Console (prototype)</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body class="app">
+<div class="shell">
+  <aside class="side" id="side">
+    <a href="admin.html" class="brand"><img src="assets/logo.svg" alt="" width="36" height="36"><span>Planet K<small>STAFF CONSOLE</small></span></a>
+    <nav id="nav"></nav>
+    <div class="foot"><b style="color:#fff;display:block;margin-bottom:4px">Prototype</b>Synthetic demo data. Actions reset on reload. Switch role (top right) to see access rules.</div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <button class="btn btn-icon btn-outline menu-btn" id="menu" aria-label="Menu" data-icon="menu"></button>
+      <div class="search"><span data-icon="search" data-size="18"></span><input class="input" placeholder="Search students, leads, cases…  (press /)" id="gsearch" aria-label="Search"></div>
+      <div class="sp"></div>
+      <div class="role-sw" title="Demo: switch the signed-in role"><span data-icon="shield" data-size="16"></span><select id="role" aria-label="Role"></select></div>
+      <select class="select" id="branch" style="width:auto;padding:8px 12px;border-radius:999px" aria-label="Branch"></select>
+      <button class="btn btn-icon btn-ghost nbtn" id="bell" aria-label="Notifications" data-icon="bell"><i></i></button>
+      <span id="me"></span>
+    </header>
+    <main class="view" id="view"></main>
+  </div>
+</div>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/admin.js"></script>
+</body>
+</html>

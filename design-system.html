@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planet K · Design system v1.0</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+.ds{max-width:1100px;margin:0 auto;padding:40px 24px 120px}
+.ds section{margin-top:56px}
+.ds h2{font-size:24px;margin-bottom:6px}.ds .sub{color:var(--muted);margin-bottom:22px}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.sw button{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#fff;text-align:left;transition:.2s}
+.sw button:hover{transform:translateY(-3px);box-shadow:var(--sh)}
+.sw i{display:block;height:70px}.sw span{display:block;padding:8px 12px;font-size:12.5px}.sw b{display:block;font-size:13px}
+.demo{padding:24px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.type div{padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:20px;align-items:baseline}
+.type small{width:130px;color:var(--muted);flex:none;font-size:12px}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.rules{grid-template-columns:1fr}}
+.rule{padding:16px 18px;border-radius:16px;border:1px solid var(--line);background:#fff;display:flex;gap:12px;align-items:flex-start}
+.rule.do{border-color:var(--teal-200);background:var(--teal-50)}.rule.dont{border-color:#f3c1b8;background:#fff6f4}
+</style>
+</head>
+<body class="app">
+<div class="ds">
+  <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="44" height="44"><span style="font-size:22px">Planet K Education<small>DESIGN SYSTEM · v1.0 BASELINE</small></span></a>
+  <h1 style="font-size:40px;margin:26px 0 8px">Design system</h1>
+  <p class="sub" style="font-size:17px;max-width:680px">Shared tokens and components behind the public website, staff console and student portal. Built bilingual from day one (English + සිංහල), mobile-first, WCAG-minded.</p>
+
+  <section><h2>Colour</h2><p class="sub">Click a swatch to copy its token. Navy = trust, teal = action and progress, amber = attention. Never use colour alone to carry meaning.</p>
+    <div class="sw" id="sw"></div></section>
+
+  <section><h2>Typography</h2><p class="sub">Inter for Latin, Noto Sans Sinhala for සිංහල (fallback Nirmala UI). Sinhala gets taller line-height (1.85) and no negative tracking.</p>
+    <div class="card panel type">
+      <div><small>Display 56/1.2</small><span style="font-size:48px;font-weight:800;letter-spacing:-.035em;color:var(--navy-900)">Study in Korea</span></div>
+      <div><small>H1 · 40</small><span style="font-size:40px;font-weight:800;letter-spacing:-.02em;color:var(--navy-900)">Your journey starts here</span></div>
+      <div><small>H2 · 28</small><span style="font-size:28px;font-weight:700;color:var(--navy-900)">University shortlist</span></div>
+      <div><small>H3 · 19</small><span style="font-size:19px;font-weight:700;color:var(--navy-900)">Application support</span></div>
+      <div><small>Body · 16</small><span>Clear, honest guidance for every step of your application.</span></div>
+      <div><small>සිංහල · 18</small><span style="font-size:18px">ඔබේ අධ්‍යාපන සිහින ගෝලීය අනාගතයක් බවට පත් කරගන්න.</span></div>
+      <div><small>Caption · 12.5</small><span style="font-size:12.5px;color:var(--muted)">Sample listing · verified 14 Dec 2026</span></div>
+    </div></section>
+
+  <section><h2>Buttons</h2><p class="sub">One primary action per view. WhatsApp green is reserved for WhatsApp actions.</p>
+    <div class="card demo"><button class="btn btn-primary">Primary</button><button class="btn btn-navy">Navy</button><button class="btn btn-outline">Outline</button><button class="btn btn-ghost">Ghost</button><button class="btn btn-wa" id="b-wa"></button><button class="btn btn-danger">Destructive</button><button class="btn btn-primary" disabled>Disabled</button><button class="btn btn-primary btn-sm">Small</button><button class="btn btn-primary btn-lg">Large</button><button class="btn btn-outline btn-icon" id="b-ic" aria-label="Notifications"></button></div></section>
+
+  <section><h2>Status &amp; badges</h2><p class="sub">Same colours mean the same thing everywhere: green = verified / done, blue = in review, amber = needs attention, red = blocked / overdue, gray = neutral.</p>
+    <div class="card demo"><span class="badge green">Verified</span><span class="badge blue">Under review</span><span class="badge amber">Needs attention</span><span class="badge red">Correction required</span><span class="badge gray">On hold</span><span class="badge teal">Approved for submission</span><span class="badge violet">Pass-through</span><span class="chip">Chip</span><span class="chip active">Active chip</span></div></section>
+
+  <section><h2>Form controls</h2><p class="sub">Visible labels, inline error text (never colour-only), 15px minimum text, large tap targets.</p>
+    <div class="card panel"><div class="frow"><div class="field"><label>Full name <span class="req">*</span></label><input class="input" placeholder="Nimali Perera"></div><div class="field invalid"><label>Phone <span class="req">*</span></label><input class="input" value="077"><span class="err">Enter a valid phone number</span></div></div><div class="frow"><div class="field"><label>Intake</label><select class="select"><option>Mar 2027</option></select></div><div class="field"><label>Message</label><input class="input" placeholder="Optional"></div></div><label class="check"><input type="checkbox" checked><span>I agree to be contacted about my enquiry.</span></label></div></section>
+
+  <section><h2>Cards, progress &amp; stepper</h2>
+    <div class="grid g3"><div class="card panel"><h3>Card title</h3><p style="color:var(--muted)">Cards group related content on a white surface with a 1px border and soft shadow.</p><div class="progress" style="margin-top:14px"><i style="width:62%"></i></div></div>
+    <div class="card kpi"><span class="ic" style="background:var(--teal-100);color:var(--teal-700)" id="k-ic"></span><div class="l">KPI tile</div><div class="v">3<span style="font-size:16px;color:var(--muted)"> / 4</span></div><div class="s">Always show the denominator</div></div>
+    <div class="card panel"><h3>People</h3><div style="display:flex;gap:-8px" id="avs"></div><p class="hint" style="margin-top:12px">Avatars use a deterministic colour from the name.</p></div></div>
+    <div class="card panel" style="margin-top:18px"><h3>Case stage stepper (11 stages)</h3><div class="stepper" id="stp"></div></div></section>
+
+  <section><h2>Feedback &amp; overlays</h2><p class="sub">Toasts for confirmations, modals for decisions that need a reason, drawers for record detail.</p>
+    <div class="card demo"><button class="btn btn-outline" id="d-toast">Show toast</button><button class="btn btn-outline" id="d-warn">Warning toast</button><button class="btn btn-outline" id="d-modal">Open modal</button><button class="btn btn-outline" id="d-drawer">Open drawer</button></div></section>
+
+  <section><h2>Principles</h2>
+    <div class="rules"><div class="rule do">✔ <span><b>Show who owns it.</b> Every lead, case and document shows an owner and a next action.</span></div><div class="rule do">✔ <span><b>Explain, don't promise.</b> Say what we do; never imply guaranteed admission, scholarship or visa.</span></div><div class="rule do">✔ <span><b>Bilingual by default.</b> Every label, form and CTA exists in English and සිංහල.</span></div><div class="rule do">✔ <span><b>Reasons are required.</b> Holds, refusals, reassignments and refunds always ask for a reason.</span></div><div class="rule dont">✘ <span><b>No fake proof.</b> Sample testimonials and universities are labelled as placeholders.</span></div><div class="rule dont">✘ <span><b>No colour-only meaning.</b> Pair status colour with text or an icon.</span></div></div></section>
+
+  <section><h2>Breakpoints &amp; spacing</h2>
+    <div class="card panel"><table class="tbl"><thead><tr><th>Token</th><th>Value</th><th>Use</th></tr></thead><tbody><tr><td><code>mobile</code></td><td>≤ 620px</td><td>Single column, bottom nav in portal, burger menu</td></tr><tr><td><code>tablet</code></td><td>≤ 940px</td><td>2-column grids, stacked hero</td></tr><tr><td><code>desktop</code></td><td>≥ 1060px</td><td>Full navigation, sidebar console</td></tr><tr><td><code>radius</code></td><td>8 / 12 / 18 / 26</td><td>Inputs / cards / panels / hero</td></tr><tr><td><code>space</code></td><td>4 · 8 · 12 · 16 · 24 · 32 · 56 · 84</td><td>Layout rhythm</td></tr></tbody></table></div></section>
+</div>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/data.js"></script>
+<script>
+(function(){
+const {$,icon} = PK;
+const sw = [['navy-950','#081832'],['navy-900','#0f2547'],['navy-700','#1e4079'],['navy-100','#e6ecf5'],['teal-700','#0f7563'],['teal-600','#14907a'],['teal-500','#1aa58c'],['teal-100','#def4ee'],['amber-500','#f5a524'],['amber-100','#fdf0d3'],['red-600','#d1432f'],['green-600','#1f9d55'],['blue-600','#2f6fe0'],['violet-600','#7a4fe0'],['ink','#14233b'],['muted','#5b6b82']];
+$('#sw').innerHTML = sw.map(([n,h])=>`<button data-hex="${h}" data-n="${n}"><i style="background:${h}"></i><span><b>--${n}</b>${h}</span></button>`).join('');
+$('#sw').onclick = e => { const b = e.target.closest('button'); if(!b) return; navigator.clipboard && navigator.clipboard.writeText('var(--'+b.dataset.n+')'); PK.toast('Copied <b>var(--'+b.dataset.n+')</b>'); };
+$('#b-wa').innerHTML = icon('chat',17)+' WhatsApp'; $('#b-ic').innerHTML = icon('bell',18); $('#k-ic').innerHTML = icon('target',18);
+$('#avs').innerHTML = ['Nadeesha Perera','Kasun Fernando','Minji Park','Hana Kim','Ishara Silva'].map(n=>PK.avatar(n)).join('<span style="width:6px"></span>');
+$('#stp').innerHTML = PK.caseStages.map(s=>`<div class="st ${s.n<5?'done':s.n===5?'cur':''}"><div class="d">${s.n<5?icon('check',15):s.n}</div>${s.name}</div>`).join('');
+$('#d-toast').onclick = () => PK.toast('Lead assigned to Nadeesha · SLA 30 min');
+$('#d-warn').onclick = () => PK.toast('Document needs correction','warn');
+$('#d-modal').onclick = () => PK.modal(`<div class="modal-h"><h3>Request correction</h3></div><div class="modal-b"><div class="field"><label>Reason <span class="req">*</span></label><textarea class="textarea"></textarea></div></div><div class="modal-f"><button class="btn btn-outline" data-close>Cancel</button><button class="btn btn-navy" data-close>Submit</button></div>`);
+$('#d-drawer').onclick = () => PK.modal(`<div style="padding:22px 24px;background:var(--navy-900);color:#fff"><h3 style="color:#fff">Record detail</h3><p style="opacity:.8">Drawers hold activity and quick actions.</p></div><div style="padding:24px"><button class="btn btn-outline" data-close>Close</button></div>`,{drawer:true});
+PK.proto('design-system.html');
+})();
+</script>
+</body>
+</html>
