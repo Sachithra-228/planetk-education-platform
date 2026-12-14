@@ -1,126 +1,348 @@
-/* Public website behaviour */
+/* Planet K Education: public website behaviour (router, animations, i18n renders, forms) */
 (function(){
 const {$, $$, t, icon} = PK;
 const ROUTES = ['home','about','services','universities','courses','stories','leadership','locations','contact'];
-const SVC = [['s1','user'],['s2','cap'],['s3','file'],['s4','shieldcheck'],['s5','award'],['s6','plane']];
+if('scrollRestoration' in history) history.scrollRestoration = 'manual';
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FINE = matchMedia('(hover:hover) and (pointer:fine)').matches;
+const IMG = (id, w=900) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=70`;
+const fmt = (k, o) => t(k).replace(/\{(\w+)\}/g, (_, x) => o[x]);
+const isSi = () => PK.lang === 'si';
 
-/* ---------- Router ---------- */
-function route(){
-  let r = (location.hash.replace(/^#\/?/, '') || 'home').split('?')[0];
-  if(!ROUTES.includes(r)) r = 'home';
+const SVC = [
+  ['s1','user','photo-1522202176988-66273c2fd55f'],
+  ['s2','cap','photo-1562774053-701939374585'],
+  ['s3','file','photo-1501504905252-473c47e087f8'],
+  ['s4','shieldcheck','photo-1434030216411-0b793f4b4173'],
+  ['s5','award','photo-1498243691581-b145c3f54a5a'],
+  ['s6','plane','photo-1436491865332-7a61a109cc05']
+];
+const JICON = ['chat','user','search','file','checkc','shieldcheck','plane'];
+const SLIDES = ['cap.1','cap.2','cap.3','cap.4'];
+const CITIES = ['seoul','busan','daejeon','incheon','daegu','gwangju'];
+const lvKey = {'Korean language':'lv.kl','Undergraduate':'lv.ug','Postgraduate':'lv.pg'};
+const uName = u => isSi() ? (PK.uniSi.names[u.name] || u.name) : u.name;
+const uCity = c => isSi() ? (PK.uniSi.cities[c] || c) : c;
+const uField = f => isSi() ? (PK.uniSi.fields[f] || f) : f;
+
+/* ================= Split headings ================= */
+function splitAll(root=document){
+  $$('[data-split]', root).forEach(el => {
+    const txt = t(el.dataset.split), wasIn = el.classList.contains('in');
+    const lines = txt.split('|');
+    let i = 0;
+    if(lines.length > 1){
+      el.innerHTML = lines.map(l => `<span class="ln"><span style="--i:${i++}">${PK.esc(l)}</span></span>`).join('');
+    } else {
+      el.innerHTML = txt.split(' ').map(w => `<span class="ln wd"><span style="--i:${i++}">${PK.esc(w)}</span></span>`).join(' ');
+    }
+    if(wasIn) el.classList.add('in');
+  });
+}
+
+/* ================= Reveal observer ================= */
+let io;
+function observe(root=document){
+  const els = $$('[data-anim]:not(.in),[data-split]:not(.in),.facts:not(.counted)', root);
+  if(RM || !('IntersectionObserver' in window)){ els.forEach(e => { e.classList.add('in'); if(e.classList.contains('facts')) countUp(e); }); return; }
+  io = io || new IntersectionObserver(es => es.forEach(en => {
+    if(!en.isIntersecting) return;
+    const el = en.target; el.classList.add('in'); io.unobserve(el);
+    if(el.classList.contains('facts')) countUp(el);
+    if(el.dataset.anim === 'stagger') setTimeout(() => el.classList.add('done'), 1400);
+  }), {threshold:.14, rootMargin:'0px 0px -6% 0px'});
+  els.forEach(e => io.observe(e));
+}
+function countUp(el){
+  el.classList.add('counted');
+  $$('.count', el).forEach(c => {
+    const to = +c.dataset.to, t0 = performance.now(), dur = 1400;
+    const step = now => { const p = Math.min(1, (now - t0) / dur); c.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if(p < 1) requestAnimationFrame(step); };
+    RM ? c.textContent = to : requestAnimationFrame(step);
+  });
+}
+
+/* ================= Router with wipe transition ================= */
+let current = null, booted = false;
+function routeName(){ const r = (location.hash.replace(/^#\/?/, '') || 'home').split('?')[0]; return ROUTES.includes(r) ? r : 'home'; }
+function show(r){
   $$('.page').forEach(p => p.classList.toggle('active', p.id === 'p-' + r));
   $$('.nav a').forEach(a => a.classList.toggle('active', a.dataset.route === r));
-  const pg = $('#p-' + r); document.title = pg.dataset.title || 'Planet K Education';
-  $('#mnav').classList.remove('open'); $('#burger').setAttribute('aria-expanded','false'); document.body.style.overflow='';
-  window.scrollTo({top:0, behavior:'instant' in window ? 'instant' : 'auto'});
-  PK.reveal(pg);
+  $$('.menu-links a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#/' + r));
+  current = r; setTitle(); closeMenu();
+  window.scrollTo(0, 0);
+  moveInk(); onScroll(); observe($('#p-' + r));
+  r === 'home' ? startSlides() : stopSlides();
+}
+function setTitle(){ const pg = $('#p-' + current); if(pg) document.title = t(pg.dataset.title); }
+function route(){
+  const r = routeName();
+  if(!booted || RM || r === current){ show(r); return; }
+  const w = $('#wipe'); w.className = 'wipe cover';
+  setTimeout(() => { show(r); w.className = 'wipe cover leave'; setTimeout(() => { w.className = 'wipe'; }, 600); }, 520);
 }
 window.addEventListener('hashchange', route);
-document.addEventListener('click', e => { const a = e.target.closest('a[href="#"]'); if(a) e.preventDefault(); });
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]'); if(!a) return;
+  const h = a.getAttribute('href');
+  if(h === '#'){ e.preventDefault(); return; }
+  if(!h.startsWith('#/')){ e.preventDefault(); const tg = $(h); if(tg) window.scrollTo({top: tg.getBoundingClientRect().top + scrollY - 60, behavior: RM ? 'auto' : 'smooth'}); return; }
+  if(h === '#/' + current && location.hash === h){ e.preventDefault(); closeMenu(); window.scrollTo({top:0, behavior: RM ? 'auto' : 'smooth'}); }
+});
 
-/* ---------- Header ---------- */
-window.addEventListener('scroll', () => $('#hdr').classList.toggle('scrolled', scrollY > 8), {passive:true});
-$('#burger').onclick = () => { const m = $('#mnav'); const o = m.classList.toggle('open'); $('#burger').setAttribute('aria-expanded', o); document.body.style.overflow = o ? 'hidden' : ''; };
+/* ================= Header, nav ink, menu ================= */
+const hdr = $('#hdr'); let lastY = 0;
+function moveInk(target){
+  const ink = $('#navink'), a = target || $('.nav a.active');
+  if(!ink) return;
+  if(!a || getComputedStyle($('.nav')).display === 'none'){ ink.style.opacity = 0; return; }
+  ink.style.opacity = 1; ink.style.width = a.offsetWidth + 'px'; ink.style.transform = `translateX(${a.offsetLeft}px)`;
+}
+$('.nav').addEventListener('mouseover', e => { const a = e.target.closest('a'); if(a) moveInk(a); });
+$('.nav').addEventListener('mouseleave', () => moveInk());
+window.addEventListener('resize', () => { moveInk(); measure(); });
+function openMenu(){ document.body.classList.add('menu-open'); $('#burger').setAttribute('aria-expanded','true'); $('#menu').setAttribute('aria-hidden','false'); document.body.style.overflow = 'hidden'; }
+function closeMenu(){ document.body.classList.remove('menu-open'); $('#burger').setAttribute('aria-expanded','false'); $('#menu').setAttribute('aria-hidden','true'); document.body.style.overflow = ''; }
+$('#burger').onclick = () => document.body.classList.contains('menu-open') ? closeMenu() : openMenu();
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeMenu(); });
+$$('.menu-links a').forEach((a, i) => a.style.transitionDelay = (0.25 + i * 0.05) + 's');
 
-/* ---------- Dynamic renders (language aware) ---------- */
+/* ================= Scroll-driven effects ================= */
+let ticking = false, jMax = 0;
+function measure(){
+  const tr = $('#j-track'); if(!tr) return;
+  jMax = Math.max(0, tr.scrollWidth - window.innerWidth);
+}
+function onScroll(){
+  const y = scrollY, vh = innerHeight, doc = document.documentElement.scrollHeight - vh;
+  hdr.classList.toggle('solid', y > 40);
+  if(!document.body.classList.contains('menu-open')) hdr.classList.toggle('hide', y > lastY && y > 320);
+  lastY = y;
+  const p = doc > 0 ? y / doc : 0;
+  $('#sprog').style.transform = `scaleX(${p})`;
+  $('#totop').classList.toggle('show', y > 700);
+  $('#totop-ring').style.strokeDashoffset = 132 - 132 * p;
+  if(RM) return;
+  const pg = $('#p-' + current); if(!pg) return;
+  // Parallax
+  $$('[data-speed]', pg).forEach(img => {
+    const r = img.parentElement.getBoundingClientRect(); if(r.bottom < -100 || r.top > vh + 100) return;
+    img.style.transform = `translate3d(0,${((r.top + r.height / 2) - vh / 2) * +img.dataset.speed}px,0)`;
+  });
+  if(current !== 'home') return;
+  // Hero fade/scale on scroll
+  const hin = $('.hero-in'); if(y < vh){ hin.style.transform = `translateY(${y * .25}px)`; hin.style.opacity = 1 - y / (vh * .85); }
+  // Word scrub
+  const st = $('#stmt'), sr = st.getBoundingClientRect();
+  const sp = Math.min(1, Math.max(0, (vh * .85 - sr.top) / (sr.height + vh * .35)));
+  const ws = $$('.w', st), on = Math.round(sp * ws.length); ws.forEach((w, i) => w.classList.toggle('on', i < on));
+  // Journey pinned horizontal scroll
+  const jr = $('#journey'), rect = jr.getBoundingClientRect();
+  if(innerWidth > 900){
+    const jp = Math.min(1, Math.max(0, -rect.top / (rect.height - vh)));
+    $('#j-track').style.transform = `translate3d(${-jp * jMax}px,0,0)`;
+    $('#j-bar').style.transform = `scaleX(${jp})`;
+    const cards = $$('.j-card'), idx = Math.min(cards.length - 1, Math.round(jp * (cards.length - 1)));
+    cards.forEach((c, i) => c.classList.toggle('on', i === idx));
+    $('#j-count').textContent = String(idx + 1).padStart(2, '0') + ' / 07';
+  }
+}
+window.addEventListener('scroll', () => { if(!ticking){ ticking = true; requestAnimationFrame(() => { onScroll(); ticking = false; }); } }, {passive:true});
+$('#totop').onclick = () => window.scrollTo({top:0, behavior: RM ? 'auto' : 'smooth'});
+
+/* ================= Pointer effects ================= */
+if(FINE && !RM){
+  document.addEventListener('mousemove', e => {
+    const m = e.target.closest('.mag');
+    $$('.mag.magging').forEach(x => { if(x !== m){ x.style.transform = ''; x.classList.remove('magging'); } });
+    if(m){ const r = m.getBoundingClientRect(); m.classList.add('magging'); m.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .22}px,${(e.clientY - r.top - r.height / 2) * .35}px)`; }
+    const c = e.target.closest('.svc');
+    $$('.svc.tilting').forEach(x => { if(x !== c){ x.style.transform = ''; x.classList.remove('tilting'); } });
+    if(c){ const r = c.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5; c.classList.add('tilting'); c.style.transform = `perspective(900px) rotateY(${px * 7}deg) rotateX(${-py * 7}deg)`; }
+  });
+  $('#hero').addEventListener('mousemove', e => {
+    const px = e.clientX / innerWidth - .5, py = e.clientY / innerHeight - .5;
+    $$('.glass', $('#hero')).forEach((g, i) => g.style.transform = `translate(${px * (18 + i * 10)}px,${py * (14 + i * 8)}px)`);
+  });
+}
+
+/* ================= Hero slideshow ================= */
+let sIdx = 0, sTimer = null;
+function renderDots(){
+  $('#hdots').innerHTML = SLIDES.map((k, i) => `<button role="tab" aria-label="${PK.esc(t(k))}" class="${i === sIdx ? 'on' : i < sIdx ? 'past' : ''}" data-slide="${i}"><i></i></button>`).join('');
+  $('#hcap').textContent = t(SLIDES[sIdx]);
+}
+function goSlide(i){
+  sIdx = (i + SLIDES.length) % SLIDES.length;
+  $$('.hero-slides figure').forEach((f, k) => f.classList.toggle('on', k === sIdx));
+  renderDots();
+}
+function startSlides(){ stopSlides(); if(RM) return; sTimer = setInterval(() => goSlide(sIdx + 1), 6000); }
+function stopSlides(){ clearInterval(sTimer); }
+document.addEventListener('click', e => { const d = e.target.closest('[data-slide]'); if(d){ goSlide(+d.dataset.slide); startSlides(); } });
+
+/* ================= Renders (language aware) ================= */
+function renderMarquee(){
+  const s = CITIES.map(c => `<span>${t('city.' + c)}</span>`).join('');
+  $('#mq').innerHTML = s + s + s + s;
+}
+function renderStatement(){
+  const st = $('#stmt'); st.innerHTML = t('stmt').split(' ').map(w => `<span class="w">${PK.esc(w)}</span>`).join(' ');
+}
 function renderServices(){
-  $('#svc-cards').innerHTML = SVC.map(([k,ic]) => `<a href="#/services" class="card svc reveal in"><div class="ic">${icon(ic,26)}</div><h3>${t(k)}</h3><p>${t(k+'d')}</p></a>`).join('');
-  $('#svc-acc').innerHTML = SVC.map(([k,ic],i) => `<div class="acc ${i===0?'open':''}"><button aria-expanded="${i===0}"><span class="ic">${icon(ic,22)}</span><b>${t(k)}</b><span class="chev">${icon('down',20)}</span></button><div class="body"><div><p>${t(k+'d')}</p><div class="get">${icon('checkc',18)}<span><b>${t('svc.get')}:</b> ${t(k+'g')}</span></div></div></div></div>`).join('');
-  $$('#svc-acc .acc').forEach(a => { if(a.classList.contains('open')) a.querySelector('.body').style.maxHeight = a.querySelector('.body').scrollHeight + 'px'; });
+  $('#svc-cards').innerHTML = SVC.map(([k, ic, img], i) => `<a href="#/services" class="svc"><img loading="lazy" src="${IMG(img, 800)}" alt=""><span class="svc-n">0${i + 1}</span><span class="svc-go">${icon('arrow', 20)}</span><div class="svc-b"><h3>${t(k)}</h3><p>${t(k + 'd')}</p></div></a>`).join('');
+  $('#svc-list').innerHTML = SVC.map(([k, ic, img], i) => `<div class="srow" data-anim="up"><span class="num">0${i + 1}</span><div><span class="gic">${icon(ic, 22)}</span><h3 style="margin-top:18px">${t(k)}</h3><p>${t(k + 'd')}</p><div class="get">${icon('checkc', 18)}<span><b>${t('svc.get')}:</b> ${t(k + 'g')}</span></div></div><div class="pic"><img loading="lazy" data-speed="0.06" src="${IMG(img, 900)}" alt=""></div></div>`).join('');
+}
+function renderJourney(){
+  $('#j-track').innerHTML = '<div class="j-line"></div>' + [1,2,3,4,5,6,7].map(i => `<article class="j-card ${i === 1 ? 'on' : ''}"><span class="gic">${icon(JICON[i - 1], 22)}</span><small>${fmt('j.step', {n:i})}</small><h3>${t('j' + i)}</h3><p>${t('j' + i + 'd')}</p><span class="j-num">0${i}</span></article>`).join('');
+  measure();
 }
 function renderFaq(){
-  $('#faq').innerHTML = [1,2,3,4,5].map(i => `<div class="acc"><button aria-expanded="false"><b>${t('q'+i)}</b><span class="chev">${icon('down',20)}</span></button><div class="body"><div>${t('a'+i)}</div></div></div>`).join('');
+  $('#faq').innerHTML = [1,2,3,4,5].map(i => `<div class="acc ${i === 1 ? 'open' : ''}"><button aria-expanded="${i === 1}"><span>${t('q' + i)}</span><span class="pm"></span></button><div class="body"><div>${t('a' + i)}</div></div></div>`).join('');
+  const o = $('#faq .acc.open .body'); if(o) o.style.maxHeight = o.scrollHeight + 'px';
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('.acc > button'); if(!b) return;
-  const acc = b.parentElement, body = acc.querySelector('.body'), open = acc.classList.toggle('open');
+  const acc = b.parentElement;
+  $$('.acc.open', acc.parentElement).forEach(x => { if(x !== acc){ x.classList.remove('open'); x.querySelector('button').setAttribute('aria-expanded', 'false'); x.querySelector('.body').style.maxHeight = 0; } });
+  const open = acc.classList.toggle('open'), body = acc.querySelector('.body');
   b.setAttribute('aria-expanded', open); body.style.maxHeight = open ? body.scrollHeight + 'px' : 0;
 });
 
-/* Journey */
-let jIdx = 0;
-function renderJourney(){
-  const steps = [1,2,3,4,5,6,7];
-  $('#jsteps').innerHTML = steps.map(i => `<button class="jstep ${i-1===jIdx?'active':''} ${i-1<jIdx?'done':''}" data-j="${i-1}" role="tab" aria-selected="${i-1===jIdx}"><span class="n">${i-1<jIdx?icon('check',18):i}</span><b>${t('j'+i)}</b></button>`).join('');
-  const i = jIdx + 1;
-  $('#jpanel').innerHTML = `<span class="badge" style="background:rgba(255,255,255,.16);color:#fff">${t('j.step')} ${i} ${t('j.of')} 7</span><h3>${t('j'+i)}</h3><p>${t('j'+i+'d')}</p><div class="progress"><i style="width:${i/7*100}%"></i></div><div class="jctrl"><button class="btn btn-sm btn-outline" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.4)" data-jn="-1" ${i===1?'disabled':''}>${t('j.prev')}</button><button class="btn btn-sm btn-primary" data-jn="1" ${i===7?'disabled':''}>${t('j.next')}</button></div><div class="big">0${i}</div>`;
-}
-document.addEventListener('click', e => {
-  const s = e.target.closest('[data-j]'); if(s){ jIdx = +s.dataset.j; renderJourney(); }
-  const n = e.target.closest('[data-jn]'); if(n){ jIdx = Math.min(6, Math.max(0, jIdx + +n.dataset.jn)); renderJourney(); }
-});
-
 /* Universities */
-const lvKey = {'Korean language':'lv.kl','Undergraduate':'lv.ug','Postgraduate':'lv.pg'};
-function uniCard(u){
-  return `<button class="card ucard" data-uni="${u.id}"><div class="top"><span class="crest" style="background:${PK.color(u.name)}">${u.name.split(' ').filter(w=>/^[A-Z]/.test(w)).map(w=>w[0]).slice(0,2).join('')}</span><div><h3>${u.name}</h3><span class="ko">${u.ko}</span></div></div><div class="meta">${u.levels.map(l=>`<span class="badge teal">${t(lvKey[l])}</span>`).join('')}</div><div class="foot"><span>${icon('pin',14)} ${u.city}</span><span class="badge amber">${t('badge.sample')}</span></div></button>`;
+let cityF = '';
+function uniCard(u, i){
+  const c = PK.color(u.name);
+  return `<button class="uni pop" style="--c:${c};--i:${i}" data-uni="${u.id}"><div class="uni-top"><span class="crest">${icon('cap', 24)}</span><span class="badge amber">${t('badge.sample')}</span></div><div><h3>${PK.esc(uName(u))}</h3><span class="city">${icon('pin', 15)}${uCity(u.city)}</span></div><div class="lv">${u.levels.map(l => `<span class="badge teal">${t(lvKey[l])}</span>`).join('')}</div><span class="more">${t('uni.view')} ${icon('arrow', 16)}</span></button>`;
 }
 function renderUnis(){
-  const cities = [...new Set(PK.unis.map(u=>u.city))], c = $('#u-city'), l = $('#u-lvl');
-  const cv = c.value, lv = l.value;
-  c.innerHTML = `<option value="">${t('uni.allc')}</option>` + cities.map(x=>`<option>${x}</option>`).join('');
-  l.innerHTML = `<option value="">${t('uni.alll')}</option>` + Object.keys(lvKey).map(x=>`<option value="${x}">${t(lvKey[x])}</option>`).join('');
-  c.value = cv; l.value = lv; filterUnis();
-  $('#home-unis').innerHTML = PK.unis.slice(0,3).map(uniCard).join('');
+  const cities = [...new Set(PK.unis.map(u => u.city))];
+  $('#u-city').innerHTML = [['', t('uni.allc')], ...cities.map(c => [c, uCity(c)])].map(([v, l]) => `<button data-city="${v}" class="${v === cityF ? 'active' : ''}">${l}</button>`).join('');
+  const l = $('#u-lvl'), lv = l.value;
+  l.innerHTML = `<option value="">${t('uni.alll')}</option>` + Object.keys(lvKey).map(x => `<option value="${x}">${t(lvKey[x])}</option>`).join('');
+  l.value = lv; filterUnis();
+  $('#home-unis').innerHTML = PK.unis.slice(0, 3).map(uniCard).join('').replace(/ pop/g, '');
 }
 function filterUnis(){
-  const q = $('#u-q').value.trim().toLowerCase(), city = $('#u-city').value, lvl = $('#u-lvl').value;
-  const list = PK.unis.filter(u => (!q || (u.name+u.ko+u.city+u.fields.join(' ')).toLowerCase().includes(q)) && (!city || u.city===city) && (!lvl || u.levels.includes(lvl)));
-  $('#u-count').textContent = list.length + ' ' + t('uni.found');
-  $('#u-grid').innerHTML = list.length ? list.map(uniCard).join('') : `<div class="empty" style="grid-column:1/-1">${icon('search',36)}<p style="margin-top:10px">${t('uni.none')}</p></div>`;
+  const q = $('#u-q').value.trim().toLowerCase(), lvl = $('#u-lvl').value;
+  const list = PK.unis.filter(u => {
+    const hay = [u.name, PK.uniSi.names[u.name], u.city, PK.uniSi.cities[u.city], ...u.fields, ...u.fields.map(f => PK.uniSi.fields[f])].join(' ').toLowerCase();
+    return (!q || hay.includes(q)) && (!cityF || u.city === cityF) && (!lvl || u.levels.includes(lvl));
+  });
+  $('#u-count').textContent = fmt('uni.found', {n:list.length});
+  $('#u-grid').innerHTML = list.length ? list.map(uniCard).join('') : `<div class="empty">${icon('search', 40)}<p style="margin-top:12px">${t('uni.none')}</p></div>`;
 }
-['u-q','u-city','u-lvl'].forEach(id => $('#'+id).addEventListener('input', filterUnis));
+$('#u-q').addEventListener('input', filterUnis);
+$('#u-lvl').addEventListener('change', filterUnis);
+$('#u-city').addEventListener('click', e => { const b = e.target.closest('[data-city]'); if(!b) return; cityF = b.dataset.city; $$('#u-city button').forEach(x => x.classList.toggle('active', x === b)); filterUnis(); });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-uni]'); if(!b) return;
   const u = PK.unis.find(x => x.id === b.dataset.uni);
-  PK.modal(`<div class="modal-h"><div><h3>${u.name}</h3><span style="color:var(--muted)">${u.ko}</span></div><button class="btn btn-icon btn-ghost" data-close aria-label="Close">${icon('x',20)}</button></div>
-  <div class="modal-b"><span class="badge amber" style="margin-bottom:14px">${t('badge.sample')}</span>
-  <table class="tbl" style="margin-top:6px"><tbody>
-  <tr><td><b>${t('uni.loc')}</b></td><td>${u.city}</td></tr>
-  <tr><td><b>${t('uni.lev')}</b></td><td>${u.levels.map(l=>t(lvKey[l])).join(', ')}</td></tr>
-  <tr><td><b>${t('uni.fld')}</b></td><td>${u.fields.join(', ')}</td></tr>
-  <tr><td><b>${t('uni.lang')}</b></td><td>${u.lang.join(' / ')}</td></tr>
-  <tr><td><b>${t('uni.int')}</b></td><td>${u.intakes.map(x=>t(x.toLowerCase())).join(' · ')}</td></tr></tbody></table>
-  <p class="notice" style="margin-top:16px">${icon('info',18)}<span>${t('uni.warn')}</span></p></div>
-  <div class="modal-f"><button class="btn btn-outline" data-close>OK</button><a class="btn btn-primary" href="#/contact" data-close>${t('uni.ask')}</a></div>`);
+  PK.modal(`<div class="modal-h"><div><span class="badge amber">${t('badge.sample')}</span><h3 style="margin-top:10px">${PK.esc(uName(u))}</h3></div><button class="btn btn-icon btn-ghost" data-close aria-label="${t('close')}">${icon('x', 20)}</button></div>
+  <div class="modal-b"><table class="tbl"><tbody>
+  <tr><td><b>${t('uni.loc')}</b></td><td>${uCity(u.city)}</td></tr>
+  <tr><td><b>${t('uni.lev')}</b></td><td>${u.levels.map(l => t(lvKey[l])).join(', ')}</td></tr>
+  <tr><td><b>${t('uni.fld')}</b></td><td>${u.fields.map(uField).join(', ')}</td></tr>
+  <tr><td><b>${t('uni.lang')}</b></td><td>${u.lang.map(x => t('l.' + x)).join(' / ')}</td></tr>
+  <tr><td><b>${t('uni.int')}</b></td><td>${u.intakes.map(x => t(x.toLowerCase())).join(' · ')}</td></tr></tbody></table>
+  <p class="note" style="margin-top:16px">${icon('info', 18)}<span>${t('uni.warn')}</span></p></div>
+  <div class="modal-f"><button class="btn btn-outline" data-close>${t('ok')}</button><a class="btn btn-primary" href="#/contact" data-close>${t('uni.ask')}</a></div>`);
 });
 
-/* Tabs */
+/* Courses tabs with sliding ink */
+function moveCtab(){
+  const b = $('#c-tabs button.active'), ink = $('#ctab-ink'); if(!b || !ink) return;
+  ink.style.width = b.offsetWidth + 'px'; ink.style.height = b.offsetHeight + 'px'; ink.style.top = b.offsetTop + 'px'; ink.style.transform = `translateX(${b.offsetLeft}px)`;
+}
 $('#c-tabs').addEventListener('click', e => {
   const b = e.target.closest('button'); if(!b) return;
-  $$('#c-tabs button').forEach(x => x.classList.toggle('active', x === b));
+  $$('#c-tabs button').forEach(x => { x.classList.toggle('active', x === b); x.setAttribute('aria-selected', x === b); });
   $$('[data-panel]').forEach(p => p.classList.toggle('active', p.dataset.panel === b.dataset.tab));
+  moveCtab();
 });
 
-/* ---------- Enquiry form ---------- */
+/* ================= Enquiry form ================= */
 const form = $('#enq');
 const phoneOk = v => /^[+\d][\d\s-]{8,}$/.test(v.trim());
 function validate(){
   let ok = true;
-  const chk = (el, valid) => { const f = el.closest('.field'); f.classList.toggle('invalid', !valid); if(!valid) ok = false; };
+  const chk = (el, valid) => { el.closest('.field').classList.toggle('invalid', !valid); if(!valid) ok = false; };
   chk($('#f-name'), $('#f-name').value.trim().length > 1);
   chk($('#f-phone'), phoneOk($('#f-phone').value));
+  chk($('#f-level'), !!$('input[name=lvl]:checked'));
   chk($('#f-intake'), !!$('#f-intake').value);
-  chk($('#f-level'), !!$('#f-level').value);
   chk($('#f-consent'), $('#f-consent').checked);
   return ok;
 }
 form.addEventListener('input', e => { const f = e.target.closest('.field'); if(f && f.classList.contains('invalid')) validate(); });
+form.addEventListener('change', e => { const f = e.target.closest('.field'); if(f && f.classList.contains('invalid')) validate(); });
+let lastEnq = null;
+function renderOk(){
+  if(!lastEnq) return;
+  const lv = $('input[name=lvl]:checked'), lvText = lv ? lv.nextElementSibling.textContent : '';
+  $('#enq-ok').innerHTML = `<div class="tick">${icon('check', 40)}</div><h3>${t('f.ok')}</h3><p style="color:var(--muted);margin:6px 0">${t('f.okp')}</p><span class="ref">${t('f.ref')}: ${lastEnq.ref}</span>
+  <div class="sumbox"><div><span>${t('f.name')}</span><b>${PK.esc(lastEnq.name)}</b></div><div><span>${t('f.level')}</span><b>${lvText}</b></div><div><span>${t('f.intake')}</span><b>${$('#f-intake').selectedOptions[0].text}</b></div>${lastEnq.src ? `<div><span>${t('f.src')}</span><b>${PK.esc(lastEnq.src)}</b></div>` : ''}</div>
+  <button class="btn btn-outline" style="margin-top:20px" id="enq-again">${t('f.another')}</button>`;
+}
 form.addEventListener('submit', e => {
   e.preventDefault();
   if(!validate()){ const bad = $('.field.invalid input,.field.invalid select', form); bad && bad.focus(); return; }
-  const q = new URLSearchParams(location.search), src = q.get('utm_source'), camp = q.get('utm_campaign');
-  const ref = 'PK-ENQ-' + String(Math.floor(1000 + Math.random()*9000));
-  const ok = $('#enq-ok');
-  ok.innerHTML = `<div class="tick">${icon('check',38)}</div><h3>${t('f.ok')}</h3><p style="color:var(--muted);margin:6px 0">${t('f.okp')}</p><span class="ref">${t('f.ref')}: ${ref}</span>
-  <div class="sumbox"><div><span>${t('f.name')}</span><b>${PK.esc($('#f-name').value)}</b></div><div><span>${t('f.level')}</span><b>${$('#f-level').selectedOptions[0].text}</b></div><div><span>${t('f.intake')}</span><b>${$('#f-intake').value}</b></div><div><span>${t('f.branch')}</span><b>${$('#f-branch').selectedOptions[0].text}</b></div><div><span>${t('f.src')}</span><b>${src ? PK.esc(src)+(camp?' / '+PK.esc(camp):'') : 'direct'}</b></div></div>
-  <button class="btn btn-outline" style="margin-top:20px" id="enq-again">${t('f.another')}</button>`;
-  form.hidden = true; ok.hidden = false;
+  const q = new URLSearchParams(location.search);
+  lastEnq = {ref:'2026-' + Math.floor(1000 + Math.random() * 9000), name:$('#f-name').value, src:q.get('utm_source')};
+  renderOk(); form.hidden = true; $('#enq-ok').hidden = false;
 });
-document.addEventListener('click', e => { if(e.target.closest('#enq-again')){ form.reset(); form.hidden = false; $('#enq-ok').hidden = true; } });
+document.addEventListener('click', e => { if(e.target.closest('#enq-again')){ form.reset(); lastEnq = null; form.hidden = false; $('#enq-ok').hidden = true; $('#enq-ok').innerHTML = ''; } });
 
-/* ---------- Boot ---------- */
-function renderAll(){ renderServices(); renderFaq(); renderJourney(); renderUnis(); }
-document.addEventListener('pk:lang', () => { renderAll(); PK.hydrateIcons(); });
-renderAll(); PK.applyLang(); PK.hydrateIcons(); route(); PK.proto('index.html');
+/* ================= Prototype switcher labels ================= */
+function relabelProto(){
+  const p = $('.proto'); if(!p) return;
+  p.querySelector('.proto-btn').innerHTML = icon('layers', 16) + ' ' + t('pr.btn');
+  p.querySelector('.proto-menu small').textContent = t('pr.v');
+  $$('.proto-menu a', p).forEach((a, i) => { const s = a.querySelector('span'); s.innerHTML = `<b style="font-weight:600">${t('pr.' + (i + 1))}</b><br><span style="font-size:12px;color:var(--muted)">${t('pr.' + (i + 1) + 'd')}</span>`; });
+}
+
+/* ================= Language ================= */
+function fitFooter(){
+  const el = $('.ftr-big'), sp = el && el.firstElementChild; if(!sp) return;
+  el.style.fontSize = ''; sp.style.display = 'inline-block';
+  const avail = el.clientWidth * .94, w = sp.offsetWidth;
+  if(w > avail) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * avail / w) + 'px';
+}
+window.addEventListener('resize', fitFooter);
+function renderAll(){
+  splitAll(); renderMarquee(); renderStatement(); renderServices(); renderJourney(); renderFaq(); renderUnis(); renderDots(); renderOk();
+  $('#spin-txt').textContent = t('wk.spin').repeat(2);
+  PK.hydrateIcons(); relabelProto(); setTitle();
+  observe(); requestAnimationFrame(() => { moveInk(); moveCtab(); measure(); onScroll(); fitFooter(); });
+  if(document.fonts) document.fonts.ready.then(fitFooter);
+}
+document.addEventListener('pk:lang', renderAll);
+document.addEventListener('click', e => {
+  const b = e.target.closest('.lang-toggle button'); if(!b) return;
+  e.stopPropagation(); if(b.dataset.lang === PK.lang) return;
+  document.body.classList.add('lang-fade');
+  setTimeout(() => { PK.setLang(b.dataset.lang); document.body.classList.remove('lang-fade'); }, RM ? 0 : 180);
+}, true);
+
+/* ================= Loader & boot ================= */
+PK.applyLang(); renderAll(); PK.proto('index.html'); relabelProto();
+show(routeName());
+const root = document.documentElement;
+function finishLoader(){
+  if(!root.classList.contains('is-loading')) { booted = true; return; }
+  $('#ld-bar').style.width = '100%';
+  setTimeout(() => {
+    $('#loader').classList.add('out');
+    setTimeout(() => { root.classList.remove('is-loading'); booted = true; try{ sessionStorage.setItem('pk-loaded', '1'); }catch(e){} observe(); }, 1150);
+  }, 280);
+}
+if(root.classList.contains('is-loading')){
+  // Hold hero animations until the curtain lifts
+  $$('#p-home [data-anim]:not(.in), #p-home [data-split]').forEach(el => { el.classList.remove('in'); if(io) io.unobserve(el); });
+  let p = 0; const bar = $('#ld-bar'), iv = setInterval(() => { p = Math.min(90, p + Math.random() * 22); bar.style.width = p + '%'; }, 160);
+  const done = () => { clearInterval(iv); finishLoader(); };
+  let fired = false; const once = () => { if(!fired){ fired = true; done(); } };
+  window.addEventListener('load', () => setTimeout(once, 300));
+  setTimeout(once, 1600);
+} else { booted = true; }
 })();
