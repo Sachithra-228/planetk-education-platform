@@ -46,7 +46,8 @@ Open <http://localhost:5190/>. Use the floating **Prototype** menu to move betwe
 ```
 index.html  admin.html  portal.html  design-system.html  timeline.html
 assets/
-  logo.svg
+  logo-emblem*.png  Planet K Group emblem (from the client logo): header, favicon, loader
+  logo-full.png     full client logo (emblem + wordmark)
   css/  base.css (tokens + components) · web.css (public site) · site.css · app.css
   js/   core.js (icons, modal, toast, i18n, charts) · data.js (synthetic data)
         site.js + site-i18n.js · admin.js · portal.js

@@ -18,11 +18,8 @@ img{max-width:100%;display:block}
 html.is-loading .loader{display:grid}
 html.is-loading body{overflow:hidden}
 .ld-in{display:grid;justify-items:center;gap:26px;transition:opacity .4s,transform .6s var(--out)}
-.ld-logo{width:110px;height:110px;overflow:visible}
-.ld-orbit{stroke-dasharray:240;stroke-dashoffset:240;animation:ldDraw 1.2s var(--out) forwards}
-.ld-moon{transform-origin:60px 60px;animation:ldSpin 1.6s linear infinite}
-.ld-logo text{opacity:0;animation:ldFade .6s .3s forwards}
-.ld-logo circle:first-child{transform-origin:60px 60px;transform:scale(.4);opacity:0;animation:ldPop .7s var(--out) forwards}
+.ld-logo{width:120px;height:120px;border-radius:50%;opacity:0;transform:scale(.6) rotate(-90deg);animation:ldLogo 1s var(--out) forwards;box-shadow:0 0 0 0 rgba(141,198,63,.5),0 20px 60px rgba(0,0,0,.45)}
+@keyframes ldLogo{to{opacity:1;transform:none;box-shadow:0 0 0 14px rgba(141,198,63,0),0 20px 60px rgba(0,0,0,.45)}}
 .ld-bar{width:160px;height:2px;background:rgba(255,255,255,.14);border-radius:2px;overflow:hidden}
 .ld-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal-500),#5be0bd);transition:width .3s}
 .ld-curtain{position:absolute;inset:0;background:var(--teal-600);transform:translateY(100%)}
@@ -38,7 +35,7 @@ html.is-loading body{overflow:hidden}
 
 /* Page transition wipe */
 .wipe{position:fixed;inset:0;z-index:950;background:var(--navy-900);display:grid;place-items:center;transform:translateY(100%);pointer-events:none}
-.wipe img{opacity:0;transform:scale(.8);transition:.3s}
+.wipe img{border-radius:50%;opacity:0;transform:scale(.8);transition:.3s}
 .wipe.cover{transition:transform .5s var(--io);transform:none}
 .wipe.cover img{opacity:1;transform:none}
 .wipe.leave{transition:transform .55s var(--io);transform:translateY(-100%)}
@@ -56,7 +53,7 @@ html.is-loading body{overflow:hidden}
 .brand b{font-size:19px;letter-spacing:-.01em}
 .brand small{font-size:9.5px;letter-spacing:.24em;font-weight:700;opacity:.75;margin-top:3px}
 html[lang=si] .brand small{letter-spacing:.02em;font-size:10.5px}
-.brand img{transition:transform .6s var(--out)}
+.brand img{border-radius:50%;box-shadow:0 2px 10px rgba(0,0,0,.25);transition:transform .6s var(--out)}
 .brand:hover img{transform:rotate(-20deg) scale(1.06)}
 .hdr.solid .brand,.hdr.light .brand{color:var(--navy-900)}
 .nav{position:relative;display:flex;gap:2px;margin-left:auto;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:5px;border-radius:999px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:.3s}
