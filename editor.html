@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Planet K · Site editor</title>
+<link rel="icon" type="image/png" sizes="64x64" href="assets/logo-emblem-64.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/base.css">
+<style>
+:root{--k-dark:#121710;--k-green:#5f9f1c;--k-lime:#8dc63f;--k-gold:#f2b632;--k-line:#e3e8dd;--k-bg:#f5f7f2}
+body{background:var(--k-bg);color:#1c2219;min-height:100vh}
+[hidden]{display:none!important}
+/* Login */
+.login{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 85% 10%,rgba(141,198,63,.22),transparent 45%),radial-gradient(circle at 0 100%,rgba(242,182,50,.14),transparent 45%),var(--k-dark)}
+.lg-card{width:100%;max-width:400px;background:#fff;border-radius:22px;padding:34px 30px 28px;box-shadow:0 30px 80px rgba(0,0,0,.4);text-align:center}
+.lg-card img{width:84px;height:84px;border-radius:50%;margin:-76px auto 10px;display:block;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.lg-card h1{font-size:22px;margin:6px 0 2px}.lg-card p{color:#68735f;font-size:14px;margin:0 0 22px}
+.lg-card form{text-align:left}
+.lbl{display:block;font-size:13px;font-weight:600;margin:0 0 6px}
+.inp{width:100%;font:inherit;font-size:15px;padding:12px 14px;border:1.5px solid var(--k-line);border-radius:12px;background:#fff;color:inherit;transition:border-color .2s,box-shadow .2s}
+.inp:focus{outline:none;border-color:var(--k-green);box-shadow:0 0 0 4px rgba(95,159,28,.15)}
+textarea.inp{resize:vertical;min-height:84px;line-height:1.5}
+.pw{position:relative}.pw button{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;color:#68735f;cursor:pointer;padding:6px;border-radius:8px}
+.kbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:600;font-size:14px;border-radius:11px;padding:11px 18px;border:1.5px solid transparent;cursor:pointer;transition:background .2s,transform .1s,opacity .2s;white-space:nowrap;text-decoration:none}
+.kbtn:active{transform:translateY(1px)}.kbtn:disabled{opacity:.5;cursor:not-allowed}
+.k-pri{background:var(--k-green);color:#fff}.k-pri:hover:not(:disabled){background:#4f8714}
+.k-out{background:#fff;border-color:var(--k-line);color:#1c2219}.k-out:hover{border-color:#c9d1bf}
+.k-ghost{background:transparent;color:#cdd6c3}.k-ghost:hover{color:#fff;background:rgba(255,255,255,.08)}
+.k-sm{padding:7px 12px;font-size:13px;border-radius:9px}
+.lg-card .kbtn{width:100%;margin-top:16px;padding:13px}
+.err{color:#c0392b;font-size:13px;margin-top:10px;min-height:18px}
+.setup{background:#fdf6e3;border:1px solid #f2dca0;border-radius:12px;padding:12px 14px;font-size:13px;color:#6b5414;text-align:left;margin-top:14px}
+.setup code{background:#fff;padding:1px 5px;border-radius:5px}
+.lg-foot{margin-top:18px;font-size:12px;color:#8a9580}.lg-foot a{color:var(--k-green)}
+/* App */
+.top{position:sticky;top:0;z-index:20;background:var(--k-dark);color:#fff;display:flex;align-items:center;gap:14px;padding:12px 22px;box-shadow:0 2px 14px rgba(0,0,0,.2)}
+.top img{width:38px;height:38px;border-radius:50%}
+.top b{display:block;font-size:16px}.top small{display:block;font-size:11px;letter-spacing:.18em;color:#aab59c;font-weight:700}
+.status{margin-left:auto;font-size:13px;color:#aab59c;display:flex;align-items:center;gap:8px}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--k-lime)}.status.dirty i{background:var(--k-gold)}.status.dirty{color:#fff}
+.layout{display:grid;grid-template-columns:240px 1fr;gap:26px;max-width:1240px;margin:0 auto;padding:26px 22px 120px}
+.side{position:sticky;top:86px;align-self:start}
+.side a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:#3a4434;font-size:14px;font-weight:500;text-decoration:none}
+.side a:hover{background:#fff}.side a.on{background:#fff;color:var(--k-green);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.side a em{margin-left:auto;font-style:normal;font-size:11px;background:var(--k-gold);color:#3b2b00;border-radius:9px;padding:1px 7px;font-weight:700}
+.side .help{margin-top:18px;font-size:12.5px;color:#68735f;line-height:1.5;padding:12px;border:1px dashed #cfd6c8;border-radius:12px}
+.grp{background:#fff;border-radius:18px;box-shadow:0 1px 3px rgba(0,0,0,.05);padding:24px 24px 10px;margin-bottom:22px;scroll-margin-top:90px}
+.grp h2{font-size:19px;margin:0 0 2px}.grp>p{color:#68735f;font-size:13.5px;margin:0 0 16px}
+.fld{padding:14px 0;border-top:1px solid #eef1ea}
+.fld-h{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.fld-h .lbl{margin:0}.fld-h .tip{font-size:12px;color:#8a9580}
+.fld-h .rst{margin-left:auto;font-size:12px;color:var(--k-green);background:none;border:0;cursor:pointer;font-weight:600;padding:2px 6px;border-radius:6px}
+.fld.changed .lbl::after{content:'edited';margin-left:8px;font-size:10.5px;font-weight:700;background:#fdf0c9;color:#7a5a00;border-radius:8px;padding:1px 7px;vertical-align:1px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair label{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;color:#8a9580;margin:0 0 4px;text-transform:uppercase}
+.pair [lang=si]{font-family:'Noto Sans Sinhala','Nirmala UI',var(--font)}
+.imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;padding:14px 0;border-top:1px solid #eef1ea}
+.imc{border:1.5px solid var(--k-line);border-radius:14px;overflow:hidden;background:#fafbf8;position:relative}
+.imc.changed{border-color:var(--k-gold)}
+.imc .ph{aspect-ratio:16/10;background:#e9ede4 center/cover no-repeat;position:relative}
+.imc .ph.busy::after{content:'Uploading…';position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,255,255,.75);font-weight:600;font-size:13px}
+.imc .cap{padding:10px 12px 12px}
+.imc b{display:block;font-size:13px;margin-bottom:8px}
+.imc .row{display:flex;gap:6px;flex-wrap:wrap}
+.drop{outline:2px dashed var(--k-green);outline-offset:-6px}
+.ct{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:14px 0;border-top:1px solid #eef1ea}
+.ct .hint2{font-size:12px;color:#8a9580;margin-top:4px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--k-line);box-shadow:0 -6px 24px rgba(0,0,0,.06);display:flex;align-items:center;gap:10px;padding:12px 22px}
+.bar .meta{font-size:13px;color:#68735f;margin-right:auto}
+.warnbox{max-width:1240px;margin:18px auto 0;padding:0 22px}
+.warnbox div{background:#fdf6e3;border:1px solid #f2dca0;border-radius:12px;padding:12px 14px;font-size:13.5px;color:#6b5414}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.side{display:none}.pair,.ct{grid-template-columns:1fr}.top .k-ghost span{display:none}}
+</style>
+</head>
+<body>
+
+<!-- Sign in -->
+<section class="login" id="login" hidden>
+  <div class="lg-card">
+    <img src="assets/logo-emblem-192.png" alt="Planet K Group">
+    <h1>Site editor</h1>
+    <p>Planet K Education · staff sign in</p>
+    <form id="lg-form" autocomplete="on">
+      <label class="lbl" for="pw">Password</label>
+      <div class="pw"><input class="inp" id="pw" name="password" type="password" autocomplete="current-password" required><button type="button" id="pw-eye" aria-label="Show password"></button></div>
+      <button class="kbtn k-pri" type="submit" id="lg-btn">Sign in</button>
+      <div class="err" id="lg-err" role="alert"></div>
+    </form>
+    <div class="setup" id="lg-setup" hidden>The editor is not set up on the server yet. In Vercel, add the environment variable <code>ADMIN_PASSWORD</code> and redeploy.</div>
+    <div class="lg-foot"><a href="index.html">← Back to website</a></div>
+  </div>
+</section>
+
+<!-- Editor -->
+<div id="app" hidden>
+  <header class="top">
+    <img src="assets/logo-emblem-192.png" alt="">
+    <div><b>Planet K Education</b><small>SITE EDITOR</small></div>
+    <div class="status" id="status"><i></i><span>All changes published</span></div>
+    <a class="kbtn k-ghost k-sm" href="index.html" target="_blank" rel="noopener" id="view-live"><span data-icon="ext" data-size="16"></span><span>View site</span></a>
+    <button class="kbtn k-ghost k-sm" id="logout"><span data-icon="logout" data-size="16"></span><span>Sign out</span></button>
+  </header>
+  <div class="warnbox" id="store-warn" hidden><div><b>Saving is not connected yet.</b> You can edit and preview, but Publish needs a Vercel Blob store connected to this project.</div></div>
+  <div class="layout">
+    <nav class="side" id="side"></nav>
+    <main id="groups"></main>
+  </div>
+  <div class="bar">
+    <span class="meta" id="meta">Loading…</span>
+    <button class="kbtn k-out" id="discard" disabled>Discard changes</button>
+    <button class="kbtn k-out" id="preview"><span data-icon="eye" data-size="16"></span>Preview</button>
+    <button class="kbtn k-pri" id="publish" disabled><span data-icon="send" data-size="16"></span>Publish</button>
+  </div>
+  <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
+</div>
+
+<script src="assets/js/core.js"></script>
+<script src="assets/js/site-i18n.js"></script>
+<script src="assets/js/site-content.js"></script>
+<script src="assets/js/editor.js"></script>
+</body>
+</html>

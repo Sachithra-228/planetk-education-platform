@@ -33,6 +33,25 @@ python -m http.server 5190
 
 Open <http://localhost:5190/>. Use the floating **Prototype** menu to move between pages.
 
+## Site editor (landing-page content)
+
+Staff can change landing-page text (English and Sinhala), photos and contact details at **`/editor.html`** without touching code.
+
+- What can be edited: hero (label, headline, text, note, 4 photos and captions), introduction and facts, services heading, "Why South Korea" (text and 3 photos), FAQ, call-to-action (text and photo), WhatsApp / phone / email, footer text.
+- English and Sinhala are edited separately. Changing only English leaves the Sinhala page on its old text.
+- **Preview** opens the site with unpublished changes; **Publish** puts them live (1–2 minutes because of caching).
+- If the API is not available, the site shows the original content, so nothing breaks.
+
+**One-time setup on Vercel** (Project → Settings / Storage):
+1. Storage → create a **Blob** store and connect it to this project with **Public** access, and tick **"Add a read-write token env var"** (this adds `BLOB_READ_WRITE_TOKEN`).
+2. Environment variables: `ADMIN_PASSWORD` (the editor password) and `SESSION_SECRET` (any long random string).
+3. Redeploy.
+4. Check: sign in at `/editor.html`, change the hero label, Publish, reload the site after ~2 minutes, then restore the default.
+
+Files: `api/` (Vercel functions: `login`, `content`, `upload`), `editor.html` + `assets/js/editor.js`, `assets/js/site-content.js` (what is editable, and applies saved content on the site).
+
+**Local:** put `ADMIN_PASSWORD=...` in `.env.local` (git-ignored), run `npm install` then `npm run dev`, open http://localhost:5191/editor.html. Without a Blob token, content and photos are saved in `.data/` (git-ignored).
+
 ## Important notes
 
 - **All data is synthetic.** University entries are *sample, unverified* listings; testimonials, director profile and addresses are placeholders. Replace with approved content before launch.

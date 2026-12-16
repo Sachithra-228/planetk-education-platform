@@ -198,7 +198,7 @@ function renderJourney(){
   measure();
 }
 function renderFaq(){
-  $('#faq').innerHTML = [1,2,3,4,5].map(i => `<div class="acc ${i === 1 ? 'open' : ''}"><button aria-expanded="${i === 1}"><span>${t('q' + i)}</span><span class="pm"></span></button><div class="body"><div>${t('a' + i)}</div></div></div>`).join('');
+  $('#faq').innerHTML = [1,2,3,4,5].map(i => `<div class="acc ${i === 1 ? 'open' : ''}"><button aria-expanded="${i === 1}"><span>${PK.esc(t('q' + i))}</span><span class="pm"></span></button><div class="body"><div>${PK.esc(t('a' + i))}</div></div></div>`).join('');
   const o = $('#faq .acc.open .body'); if(o) o.style.maxHeight = o.scrollHeight + 'px';
 }
 document.addEventListener('click', e => {
