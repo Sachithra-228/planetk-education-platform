@@ -9,11 +9,11 @@ const range = (p, n) => Array.from({length: n}, (_, i) => p + (i + 1));
 PK.CMS = {
   groups: [
     { id: 'hero', title: 'Hero – top of the home page', hint: 'The first thing visitors see.',
-      text: ['hero.eyebrow', 'hero.h1', 'hero.sub', 'hero.note'],
+      text: ['hero.h1', 'hero.sub', 'hero.note'],
       images: ['hero.1', 'hero.2', 'hero.3', 'hero.4'], captions: range('cap.', 4) },
     { id: 'intro', title: 'Introduction and key facts', text: ['stmt', 'fact1', 'fact2', 'fact3', 'fact4'] },
     { id: 'services', title: 'Services section heading', text: ['home.sv.h', 'home.sv.p'] },
-    { id: 'korea', title: 'Why South Korea', text: ['wk.e', 'wk.h', 'wk.p', 'wk1', 'wk2', 'wk3', 'wk4'], images: ['korea.1', 'korea.2', 'korea.3'] },
+    { id: 'korea', title: 'Why South Korea', text: ['wk.h', 'wk.p', 'wk1', 'wk2', 'wk3', 'wk4'], images: ['korea.1', 'korea.2', 'korea.3'] },
     { id: 'faq', title: 'Common questions (FAQ)', text: ['faq.h', 'faq.p', 'q1', 'a1', 'q2', 'a2', 'q3', 'a3', 'q4', 'a4', 'q5', 'a5'] },
     { id: 'cta', title: 'Call to action (bottom banner)', text: ['cta.h', 'cta.p'], images: ['cta.bg'] },
     { id: 'contact', title: 'Contact details and footer', contact: true, text: ['ft.d', 'slogan'] }

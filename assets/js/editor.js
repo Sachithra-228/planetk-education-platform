@@ -62,7 +62,7 @@ function textField(k){
     : `<input class="inp" data-k="${k}" data-lang="${lang}" lang="${lang}" value="${esc(val(k, lang))}">`;
   return `<div class="fld ${ch ? 'changed' : ''}" data-fld="${k}">
     <div class="fld-h"><span class="lbl">${esc(C.labels[k] || k)}</span>${lines ? '<span class="tip">Use | to start a new line</span>' : ''}<button class="rst" data-reset="${k}" ${ch ? '' : 'hidden'}>Restore default</button></div>
-    <div class="pair"><div><label>English</label>${ctl('en')}</div><div><label>සිංහල</label>${ctl('si')}</div></div></div>`;
+    <div class="pair one">${ctl('en')}</div></div>`;
 }
 function imgCard(k){
   const url = draft.images[k] || C.defaultImages[k], ch = !!draft.images[k];
@@ -90,7 +90,7 @@ function countChanged(g){
 }
 function render(){
   $('#groups').innerHTML = C.groups.map(g => `<section class="grp" id="g-${g.id}">
-    <h2>${esc(g.title)}</h2><p>${esc(g.hint || 'Edit the English and Sinhala versions. Empty fields use the original text.')}</p>
+    <h2>${esc(g.title)}</h2><p>${esc(g.hint || 'Empty fields use the original text.')}</p>
     ${g.contact ? contactBlock() : ''}
     ${(g.text || []).map(textField).join('')}
     ${g.images ? `<div class="imgs">${g.images.map(imgCard).join('')}</div>` : ''}

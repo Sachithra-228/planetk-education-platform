@@ -31,7 +31,7 @@ D('cta.explore','Explore universities','විශ්වවිද්‍යාල 
 
 /* Hero */
 D('hero.eyebrow','Sri Lanka → South Korea','ශ්‍රී ලංකාව → දකුණු කොරියාව');
-D('hero.h1','Study in|South Korea,|guided step by step','දකුණු කොරියාවේ|අධ්‍යාපනය,|පියවරෙන් පියවර');
+D('hero.h1','Study in South Korea,|guided step by step','දකුණු කොරියාවේ|අධ්‍යාපනය,|පියවරෙන් පියවර');
 D('hero.sub','We help Sri Lankan students and families with university selection, applications, documents and visa preparation – clearly, honestly and in your language.','ශ්‍රී ලාංකික සිසුන්ට සහ දෙමාපියන්ට විශ්වවිද්‍යාල තේරීම, අයදුම්පත්, ලේඛන සහ වීසා සූදානම සඳහා අපි පැහැදිලිව, අවංකව, ඔබේ භාෂාවෙන් සහාය දෙමු.');
 D('slogan','Turn your educational dreams into a global future.','ඔබේ අධ්‍යාපන සිහින ගෝලීය අනාගතයක් බවට පත් කරගන්න.');
 D('hero.note','We guide and prepare your application. Universities and immigration authorities make the final decisions – nobody can guarantee them.','අපි ඔබේ අයදුම්පත සූදානම් කර මඟ පෙන්වමු. අවසන් තීරණ ගන්නේ විශ්වවිද්‍යාල සහ ආගමන බලධාරීන්ය. ඒවා කිසිවෙකුට සහතික කළ නොහැක.');
@@ -181,6 +181,12 @@ D('pr.3','Student portal','සිසු ද්වාරය'); D('pr.3d','Mobile-
 D('pr.4','Design system','සැලසුම් පද්ධතිය'); D('pr.4d','Tokens & components','වර්ණ සහ සංරචක');
 D('pr.5','Launch timeline','දියත් කිරීමේ කාල සටහන'); D('pr.5d','14 Dec – 1 Jan','දෙසැ. 14 – ජන. 1');
 
+/* Intro boarding pass */
+D('pass.t','Boarding pass','Boarding pass'); D('pass.from','From','From'); D('pass.to','To','To');
+D('pass.cmb','Colombo','Colombo'); D('pass.icn','Seoul','Seoul');
+D('pass.who','Passenger','Passenger'); D('pass.you','Future student','Future student');
+D('pass.l1','Steps','Steps'); D('pass.l2','Intakes','Intakes'); D('pass.l3','Languages','Languages'); D('pass.l4','Counsellor','Counsellor');
+D('pass.stub','Your journey starts here','Your journey starts here');
 PK.addDict(E, S);
 
 /* Sinhala data for the sample university list */

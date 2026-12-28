@@ -1,6 +1,7 @@
 /* Planet K Education: public website behaviour (router, animations, i18n renders, forms) */
 (function(){
 const {$, $$, t, icon} = PK;
+PK.lang = 'en';                 // Stage 1: the public site is English only
 const ROUTES = ['home','about','services','universities','courses','stories','leadership','locations','contact'];
 if('scrollRestoration' in history) history.scrollRestoration = 'manual';
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -183,8 +184,9 @@ document.addEventListener('click', e => { const d = e.target.closest('[data-slid
 
 /* ================= Renders (language aware) ================= */
 function renderMarquee(){
+  const mq = $('#mq'); if(!mq) return;
   const s = CITIES.map(c => `<span>${t('city.' + c)}</span>`).join('');
-  $('#mq').innerHTML = s + s + s + s;
+  mq.innerHTML = s + s + s + s;
 }
 function renderStatement(){
   const st = $('#stmt'); st.innerHTML = t('stmt').split(' ').map(w => `<span class="w">${PK.esc(w)}</span>`).join(' ');
@@ -325,7 +327,7 @@ document.addEventListener('click', e => {
 }, true);
 
 /* ================= Loader & boot ================= */
-PK.applyLang(); renderAll(); PK.proto('index.html'); relabelProto();
+PK.applyLang(); renderAll();
 show(routeName());
 const root = document.documentElement;
 function finishLoader(){
