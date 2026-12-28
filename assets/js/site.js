@@ -264,34 +264,56 @@ document.addEventListener('click', e => {
 
 /* Universities */
 let cityF = '';
+/* Korea scenes used as hover previews (city atmosphere, not campus photos) */
+const UPICS = ['photo-1546874177-9e664107314e','photo-1548115184-bc6544d06a58','photo-1535189043414-47a3c49a0bed','photo-1506816561089-5cc37b3aa9b0','photo-1601621915196-2621bfb0cd6e','photo-1517154421773-0529f29ea451'];
+const uPic = u => IMG(UPICS[(parseInt(u.id.slice(1), 10) - 1) % UPICS.length], 640);
 function uniCard(u, i){
-  const c = PK.color(u.name);
-  return `<button class="uni pop" style="--c:${c};--i:${i}" data-uni="${u.id}">
-    <span class="uni-ko" aria-hidden="true">${PK.esc(u.ko)}</span>
-    <div class="uni-top"><span class="mono">${PK.esc(u.abbr)}</span><span class="est"><small>${t('uni.est')}</small><b>${u.founded}</b></span></div>
-    <div><h3>${PK.esc(uName(u))}</h3><span class="city">${icon('pin', 15)}${PK.esc(u.district)}, ${uCity(u.city)}</span></div>
-    <div class="uni-tags"><span class="pill">${t('ut.' + u.type)}</span>${u.kli ? `<span class="pill kli">${icon('check', 13)}${t('uni.kli')}</span>` : ''}</div>
-    <p class="uni-known"><b>${t('uni.known')}</b> ${u.fields.map(uField).join(' · ')}</p>
-    <span class="more">${t('uni.view')} ${icon('arrow', 16)}</span></button>`;
+  return `<button class="urow" style="--i:${i}" data-uni="${u.id}" data-pic="${uPic(u)}">
+    <span class="u-year" aria-label="${t('uni.est')} ${u.founded}">${u.founded}</span>
+    <span class="u-name"><b>${PK.esc(uName(u))}</b><small lang="ko">${PK.esc(u.ko)}</small></span>
+    <span class="u-where">${PK.esc(u.district.replace(/ \(.*\)/, ''))}, ${uCity(u.city)}</span>
+    <span class="u-tags">${t('ut.' + u.type)}${u.kli ? ' · ' + t('uni.kli') : ''}</span>
+    <span class="u-go">${icon('arrow', 20)}</span></button>`;
 }
 let homeCity = '';
 function renderMetro(){
-  const m = $('#metro'); if(!m) return;
+  const m = $('#ucity'); if(!m) return;
   const cities = [...new Set(PK.unis.map(u => u.city))];
   const st = [['', t('uni.all'), PK.unis.length], ...cities.map(c => [c, uCity(c), PK.unis.filter(u => u.city === c).length])];
-  m.innerHTML = '<i class="metro-line"></i>' + st.map(([v, l, n]) => `<button role="tab" aria-selected="${v === homeCity}" class="stn ${v === homeCity ? 'on' : ''}" data-hcity="${v}"><span class="dot"></span><b>${PK.esc(l)}</b><small>${n}</small></button>`).join('');
+  m.innerHTML = st.map(([v, l, n]) => `<button role="tab" aria-selected="${v === homeCity}" class="${v === homeCity ? 'on' : ''}" data-hcity="${v}">${PK.esc(l)}<sup>${n}</sup></button>`).join('') + '<i class="ucity-ink" id="ucity-ink"></i>';
+  requestAnimationFrame(moveUcity);
 }
+function moveUcity(){
+  const b = $('#ucity button.on'), ink = $('#ucity-ink'); if(!b || !ink) return;
+  ink.style.width = b.offsetWidth + 'px'; ink.style.transform = `translateX(${b.offsetLeft}px)`;
+}
+window.addEventListener('resize', moveUcity);
 function renderHomeUnis(){
   const g = $('#home-unis'); if(!g) return;
-  const list = PK.unis.filter(u => !homeCity || u.city === homeCity).slice(0, 6);
-  g.innerHTML = list.map(uniCard).join('');
+  g.innerHTML = PK.unis.filter(u => !homeCity || u.city === homeCity).slice(0, 6).map(uniCard).join('');
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-hcity]'); if(!b) return;
   homeCity = b.dataset.hcity;
-  $$('#metro .stn').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); });
-  renderHomeUnis();
+  $$('#ucity button').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); });
+  moveUcity(); renderHomeUnis();
+  b.scrollIntoView({block: 'nearest', inline: 'center', behavior: RM ? 'auto' : 'smooth'});
 });
+/* Floating photo that follows the cursor over the university list */
+if(FINE && !RM){
+  const peek = document.createElement('div'); peek.className = 'u-peek'; peek.setAttribute('aria-hidden', 'true');
+  peek.innerHTML = '<img alt="">'; document.body.appendChild(peek);
+  const pimg = peek.firstChild; let tx = 0, ty = 0, x = 0, y = 0, raf = 0, cur = null;
+  const loop = () => { const dx = tx - x; x += dx * .16; y += (ty - y) * .16;
+    peek.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) rotate(${Math.max(-8, Math.min(8, dx * .08))}deg)`;
+    raf = Math.abs(dx) > .3 || Math.abs(ty - y) > .3 ? requestAnimationFrame(loop) : 0; };
+  document.addEventListener('mousemove', e => {
+    const r = e.target.closest && e.target.closest('.urow');
+    if(r !== cur){ cur = r; if(r){ if(pimg.getAttribute('src') !== r.dataset.pic) pimg.src = r.dataset.pic; if(!peek.classList.contains('show')){ x = e.clientX; y = e.clientY; } } peek.classList.toggle('show', !!r); }
+    tx = e.clientX; ty = e.clientY; if(r && !raf) raf = requestAnimationFrame(loop);
+  }, {passive: true});
+  window.addEventListener('scroll', () => { if(cur){ cur = null; peek.classList.remove('show'); } }, {passive: true});
+}
 function renderUnis(){
   const cities = [...new Set(PK.unis.map(u => u.city))];
   $('#u-city').innerHTML = [['', t('uni.allc')], ...cities.map(c => [c, uCity(c)])].map(([v, l]) => `<button data-city="${v}" class="${v === cityF ? 'active' : ''}">${l}</button>`).join('');

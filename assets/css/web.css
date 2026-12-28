@@ -375,42 +375,45 @@ html[lang=si] .hero h1{font-size:clamp(36px,5.6vw,80px);line-height:1.25}
 .uni-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 @media(max-width:980px){.uni-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:620px){.uni-grid{grid-template-columns:1fr}}
-.unis-sec .sec-h{margin-bottom:40px}
+.unis-sec .sec-h{margin-bottom:34px}
 .u-lead{color:var(--muted);font-size:17px;margin-top:14px;max-width:520px}
-/* City stations, styled like a metro line */
-.metro{position:relative;display:flex;gap:0;justify-content:space-between;margin:0 0 44px;overflow-x:auto;scrollbar-width:none;padding:4px 2px 6px}
-.metro::-webkit-scrollbar{display:none}
-.metro-line{position:absolute;left:24px;right:24px;top:17px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--teal-600),var(--navy-700),var(--amber-500))}
-.stn{position:relative;z-index:1;flex:1 0 auto;min-width:86px;display:grid;justify-items:center;gap:6px;padding:0 6px;color:var(--muted)}
-.stn .dot{width:30px;height:30px;border-radius:50%;background:#fff;border:4px solid var(--navy-700);transition:transform .4s var(--out),background .3s,border-color .3s,box-shadow .3s}
-.stn b{font-size:14px;font-weight:700;color:var(--navy-900);transition:color .3s}
-.stn small{font-size:12px;color:var(--muted)}
-.stn:hover .dot{transform:scale(1.15)}
-.stn.on .dot{background:var(--teal-600);border-color:#fff;box-shadow:0 0 0 4px var(--teal-600),0 6px 18px rgba(20,144,122,.4);transform:scale(1.15)}
-.stn.on b{color:var(--teal-700)}
-.uni{position:relative;overflow:hidden;isolation:isolate;text-align:left;background:#fff;border:1px solid var(--line);border-radius:24px;padding:24px 24px 22px;display:flex;flex-direction:column;gap:14px;transition:transform .5s var(--out),box-shadow .5s,border-color .5s}
-.uni::before{content:'';position:absolute;left:0;right:0;top:0;height:4px;background:var(--c,var(--teal-500));transform:scaleX(0);transform-origin:0 50%;transition:transform .6s var(--out)}
-.uni:hover{transform:translateY(-8px);box-shadow:0 26px 60px rgba(15,37,71,.14);border-color:transparent}
-.uni:hover::before{transform:none}
-.uni-ko{position:absolute;right:-10px;bottom:-18px;z-index:-1;font-size:64px;font-weight:900;letter-spacing:-.04em;color:var(--navy-900);opacity:.04;white-space:nowrap;transition:opacity .5s,transform .8s var(--out)}
-.uni:hover .uni-ko{opacity:.08;transform:translateX(-14px)}
-.uni-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.mono{min-width:58px;height:58px;padding:0 12px;border-radius:18px;display:grid;place-items:center;color:#fff;font-size:15px;font-weight:900;letter-spacing:.02em;background:linear-gradient(140deg,var(--c),color-mix(in srgb,var(--c) 55%,#081832));box-shadow:0 10px 24px color-mix(in srgb,var(--c) 35%,transparent);transition:transform .5s var(--out)}
-.uni:hover .mono{transform:rotate(-6deg) scale(1.05)}
-.est{text-align:right;line-height:1}
-.est small{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
-.est b{font-size:26px;font-weight:900;color:var(--navy-900);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.uni h3{font-size:19px;margin-bottom:4px}
-.uni .city{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:14px}
-.uni-tags{display:flex;flex-wrap:wrap;gap:6px}
-.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;background:var(--navy-100);color:var(--navy-800)}
-.pill.kli{background:var(--teal-50);color:var(--teal-700)}
-.uni-known{font-size:14px;color:var(--ink-2)}
-.uni-known b{color:var(--navy-900);margin-right:4px}
-.uni .more{margin-top:auto;display:flex;align-items:center;gap:6px;font-weight:700;color:var(--teal-700);font-size:14px}
-.uni:hover .more .ico{transform:translateX(4px)}
-.uni .more .ico{transition:transform .4s var(--out)}
-.u-src{display:flex;gap:8px;align-items:flex-start;margin-top:26px;font-size:13.5px;color:var(--muted);max-width:760px}
+/* City tabs: plain words with a sliding underline */
+.ucity{position:relative;display:flex;gap:30px;margin:0 0 18px;padding:6px 2px 14px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.ucity::-webkit-scrollbar{display:none}
+.ucity button{flex:none;position:relative;font-size:16px;font-weight:600;color:var(--muted);padding:4px 0;transition:color .3s}
+.ucity button:hover{color:var(--navy-900)}
+.ucity button.on{color:var(--navy-900)}
+.ucity sup{font-size:11px;font-weight:700;margin-left:4px;color:var(--teal-600);vertical-align:super}
+.ucity-ink{position:absolute;left:0;bottom:-1px;height:2px;background:var(--navy-900);transition:transform .5s var(--out),width .5s var(--out)}
+/* University list: no boxes, one line per university */
+.ulist{display:block}
+.urow{position:relative;width:100%;display:grid;grid-template-columns:120px minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.1fr) 44px;gap:24px;align-items:center;text-align:left;padding:26px 6px;color:var(--navy-900);transition:padding .5s var(--out)}
+.urow::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line);transform-origin:0 50%}
+.urow::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--teal-50),transparent 70%);opacity:0;transition:opacity .4s;z-index:-1}
+.ulist{isolation:isolate}
+.u-year{font-size:40px;font-weight:900;letter-spacing:-.04em;line-height:1;color:transparent;-webkit-text-stroke:1.3px var(--navy-900);font-variant-numeric:tabular-nums;transition:color .4s,-webkit-text-stroke-color .4s}
+.u-name b{display:block;font-size:clamp(19px,1.8vw,24px);font-weight:800;letter-spacing:-.02em;line-height:1.2;transition:transform .5s var(--out)}
+.u-name small{display:block;margin-top:4px;font-size:13px;color:var(--muted)}
+.u-where,.u-tags{font-size:14.5px;color:var(--ink-2)}
+.u-tags{color:var(--muted)}
+.u-go{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);color:var(--navy-900);transform:rotate(-45deg);transition:transform .5s var(--out),background .3s,border-color .3s,color .3s}
+.urow:hover::before,.urow:focus-visible::before{opacity:1}
+.urow:hover .u-year{color:var(--teal-600);-webkit-text-stroke-color:var(--teal-600)}
+.urow:hover .u-name b{transform:translateX(8px)}
+.urow:hover .u-go{transform:none;background:var(--navy-900);border-color:var(--navy-900);color:#fff}
+/* Scroll reveal: line draws, then the row rises (also replays after a filter) */
+[data-anim=rows] .urow{opacity:0}
+[data-anim=rows].in .urow{animation:rowIn .8s var(--out) both;animation-delay:calc(var(--i) * .08s)}
+[data-anim=rows].in .urow::after{animation:rowLine 1s var(--io) both;animation-delay:calc(var(--i) * .08s)}
+@keyframes rowIn{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes rowLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){[data-anim=rows] .urow{opacity:1;animation:none!important}[data-anim=rows] .urow::after{animation:none!important}}
+.u-peek{position:fixed;left:0;top:0;z-index:60;width:300px;height:210px;border-radius:18px;overflow:hidden;pointer-events:none;box-shadow:0 30px 60px rgba(15,37,71,.28);clip-path:inset(50% 50% 50% 50% round 18px);opacity:0;transition:clip-path .55s var(--out),opacity .3s}
+.u-peek.show{clip-path:inset(0 0 0 0 round 18px);opacity:1}
+.u-peek img{width:100%;height:100%;object-fit:cover;transform:scale(1.15);transition:transform .8s var(--out)}
+.u-peek.show img{transform:scale(1)}
+@media(max-width:900px){.urow{grid-template-columns:76px minmax(0,1fr) 40px;gap:4px 16px;padding:20px 2px}.u-year{font-size:26px;grid-row:1/3}.u-where{grid-column:2}.u-tags{display:none}.u-go{grid-column:3;grid-row:1/3;width:38px;height:38px}}
+.u-src{display:flex;gap:8px;align-items:flex-start;margin-top:30px;font-size:13.5px;color:var(--muted);max-width:760px}
 .u-src .ico{flex:none;margin-top:2px;color:var(--teal-600)}
 .filters{display:grid;grid-template-columns:1.2fr auto 220px;gap:14px;align-items:center}
 @media(max-width:980px){.filters{grid-template-columns:1fr}}
