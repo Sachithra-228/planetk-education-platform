@@ -144,20 +144,21 @@
 
   <section class="journey" id="journey">
     <div class="j-sticky">
+      <div class="j-sky" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="wrap j-head">
-        <div><h2 data-i18n="j.h"></h2></div>
-        <div class="j-prog"><span id="j-count">01 / 07</span><div class="bar"><i id="j-bar"></i></div></div>
+        <h2 data-i18n="j.h"></h2>
+        <p class="j-hint" data-i18n="j.hint"></p>
       </div>
-      <div class="j-track" id="j-track"></div>
+      <div class="wrap j-stage" id="j-stage"></div>
     </div>
   </section>
 
   <section class="sec korea">
     <div class="wrap korea-grid">
       <div class="collage" aria-hidden="true">
-        <div class="ph p1 mask" data-anim="mask"><img data-cimg="korea.1" loading="lazy" data-speed="-0.06" src="https://images.unsplash.com/photo-1548115184-bc6544d06a58?auto=format&fit=crop&w=900&q=70" alt=""></div>
-        <div class="ph p2 mask" data-anim="mask" style="--d:.15s"><img data-cimg="korea.2" loading="lazy" data-speed="0.08" src="https://images.unsplash.com/photo-1601621915196-2621bfb0cd6e?auto=format&fit=crop&w=700&q=70" alt=""></div>
-        <div class="ph p3 mask" data-anim="mask" style="--d:.3s"><img data-cimg="korea.3" loading="lazy" data-speed="-0.04" src="https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=700&q=70" alt=""></div>
+        <div class="ph p1 mask" data-anim="mask" style="--lq:url('https://images.unsplash.com/photo-1548115184-bc6544d06a58?auto=format&fit=crop&w=40&q=30&blur=40')"><img data-cimg="korea.1" loading="lazy" decoding="async" data-speed="-0.06" src="https://images.unsplash.com/photo-1548115184-bc6544d06a58?auto=format&fit=crop&q=70&w=760" srcset="https://images.unsplash.com/photo-1548115184-bc6544d06a58?auto=format&fit=crop&q=70&w=480 480w, https://images.unsplash.com/photo-1548115184-bc6544d06a58?auto=format&fit=crop&q=70&w=760 760w, https://images.unsplash.com/photo-1548115184-bc6544d06a58?auto=format&fit=crop&q=70&w=1100 1100w" sizes="(max-width:940px) 66vw, 34vw" alt=""></div>
+        <div class="ph p2 mask" data-anim="mask" style="--d:.15s;--lq:url('https://images.unsplash.com/photo-1601621915196-2621bfb0cd6e?auto=format&fit=crop&w=40&q=30&blur=40')"><img data-cimg="korea.2" loading="lazy" decoding="async" data-speed="0.08" src="https://images.unsplash.com/photo-1601621915196-2621bfb0cd6e?auto=format&fit=crop&q=70&w=760" srcset="https://images.unsplash.com/photo-1601621915196-2621bfb0cd6e?auto=format&fit=crop&q=70&w=480 480w, https://images.unsplash.com/photo-1601621915196-2621bfb0cd6e?auto=format&fit=crop&q=70&w=760 760w, https://images.unsplash.com/photo-1601621915196-2621bfb0cd6e?auto=format&fit=crop&q=70&w=1100 1100w" sizes="(max-width:940px) 44vw, 22vw" alt=""></div>
+        <div class="ph p3 mask" data-anim="mask" style="--d:.3s;--lq:url('https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=40&q=30&blur=40')"><img data-cimg="korea.3" loading="lazy" decoding="async" data-speed="-0.04" src="https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&q=70&w=760" srcset="https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&q=70&w=480 480w, https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&q=70&w=760 760w, https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&q=70&w=1100 1100w" sizes="(max-width:940px) 52vw, 26vw" alt=""></div>
         <div class="badge-spin" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><path id="circ" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0"/></defs><text font-size="11.5" font-weight="700" letter-spacing="3" fill="#0f2547"><textPath href="#circ" id="spin-txt"></textPath></text></svg><span data-icon="plane" data-size="26"></span></div>
       </div>
       <div class="korea-txt">
@@ -178,11 +179,12 @@
   <section class="sec unis-sec">
     <div class="wrap">
       <div class="sec-h split-h">
-        <div><h2 data-anim="up" data-i18n="home.u.h"></h2></div>
-        <a class="btn btn-outline mag" data-anim="up" href="#/universities"><span data-i18n="cta.explore"></span><span data-icon="arrow" data-size="18"></span></a>
+        <div><h2 data-anim="up" data-i18n="home.u.h"></h2><p class="u-lead" data-anim="up" data-i18n="home.u.p"></p></div>
+        <a class="btn btn-outline mag" data-anim="up" href="#/universities"><span data-i18n="cta.allunis"></span><span data-icon="arrow" data-size="18"></span></a>
       </div>
-      <div class="uni-grid" id="home-unis" data-anim="stagger"></div>
-      <p class="note" data-anim="up"><span data-icon="info" data-size="17"></span><span data-i18n="sample.note"></span></p>
+      <div class="metro" id="metro" data-anim="up" role="tablist"></div>
+      <div class="uni-grid" id="home-unis"></div>
+      <p class="u-src" data-anim="up"><span data-icon="info" data-size="16"></span><span data-i18n="sample.note"></span></p>
     </div>
   </section>
 

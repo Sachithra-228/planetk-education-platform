@@ -87,7 +87,7 @@ D('wk.spin','STUDY IN KOREA • PLANET K • ','කොරියාවේ අධ�
 
 /* Universities */
 D('home.u.h','Explore universities in Korea','කොරියාවේ විශ්වවිද්‍යාල ගවේෂණය කරන්න');
-D('sample.note','Sample listing. Partner status, requirements and deadlines are verified and dated before publication.','මෙය නියැදි ලැයිස්තුවකි. හවුල්කාර තත්ත්වය, අවශ්‍යතා සහ අවසන් දින ප්‍රකාශනයට පෙර තහවුරු කර දිනය සමඟ දැක්වේ.');
+D('sample.note','Founding year, type and location are public information from each university. Programmes, fees and deadlines change every intake, so we confirm them with you before you apply.','Founding year, type and location are public information from each university. Programmes, fees and deadlines change every intake, so we confirm them with you before you apply.');
 D('badge.sample','Sample · unverified','නියැදි · තහවුරු නොකළ');
 D('uni.h','Universities in Korea','කොරියාවේ විශ්වවිද්‍යාල'); D('uni.p','Explore institutions, cities and programme levels. Requirements vary by institution and intake.','ආයතන, නගර සහ පාඨමාලා මට්ටම් ගවේෂණය කරන්න. අවශ්‍යතා ආයතනය සහ ඇතුළත්වීමේ වාරය අනුව වෙනස් වේ.');
 D('uni.search','Search university or city…','විශ්වවිද්‍යාලය හෝ නගරය සොයන්න…'); D('uni.allc','All cities','සියලු නගර'); D('uni.alll','All levels','සියලු මට්ටම්');
@@ -187,6 +187,14 @@ D('pass.cmb','Colombo','Colombo'); D('pass.icn','Seoul','Seoul');
 D('pass.who','Passenger','Passenger'); D('pass.you','Future student','Future student');
 D('pass.l1','Steps','Steps'); D('pass.l2','Intakes','Intakes'); D('pass.l3','Languages','Languages'); D('pass.l4','Counsellor','Counsellor');
 D('pass.stub','Your journey starts here','Your journey starts here');
+/* Journey + universities (stage 1, English) */
+D('j.hint','Scroll, or tap a stop on the route','Scroll, or tap a stop on the route');
+D('j.prev','Previous step','Previous step'); D('j.next','Next step','Next step');
+D('home.u.p','A few well-known universities across Korea. Pick a city to see who is there.','A few well-known universities across Korea. Pick a city to see who is there.');
+D('cta.allunis','All universities','All universities'); D('uni.all','All','All');
+D('uni.est','Est.','Est.'); D('uni.type','Type','Type'); D('uni.campus','Campus','Campus'); D('uni.web','Official website','Official website');
+D('uni.kli','Korean language institute','Korean language institute'); D('uni.known','Known for','Known for');
+D('ut.National','National','National'); D('ut.Private','Private','Private'); D('ut.Research','National research','National research');
 PK.addDict(E, S);
 
 /* Sinhala data for the sample university list */

@@ -142,16 +142,9 @@ function onScroll(){
   const st = $('#stmt'), sr = st.getBoundingClientRect();
   const sp = Math.min(1, Math.max(0, (vh * .85 - sr.top) / (sr.height + vh * .35)));
   const ws = $$('.w', st), on = Math.round(sp * ws.length); ws.forEach((w, i) => w.classList.toggle('on', i < on));
-  // Journey pinned horizontal scroll
+  // Journey: scroll moves the plane along the route (desktop)
   const jr = $('#journey'), rect = jr.getBoundingClientRect();
-  if(innerWidth > 900){
-    const jp = Math.min(1, Math.max(0, -rect.top / (rect.height - vh)));
-    $('#j-track').style.transform = `translate3d(${-jp * jMax}px,0,0)`;
-    $('#j-bar').style.transform = `scaleX(${jp})`;
-    const cards = $$('.j-card'), idx = Math.min(cards.length - 1, Math.round(jp * (cards.length - 1)));
-    cards.forEach((c, i) => c.classList.toggle('on', i === idx));
-    $('#j-count').textContent = String(idx + 1).padStart(2, '0') + ' / 07';
-  }
+  if(jPinned() && rect.top < vh && rect.bottom > 0) setJourney(Math.min(1, Math.max(0, -rect.top / (rect.height - vh))));
 }
 window.addEventListener('scroll', () => { if(!ticking){ ticking = true; requestAnimationFrame(() => { onScroll(); ticking = false; }); } }, {passive:true});
 $('#totop').onclick = () => window.scrollTo({top:0, behavior: RM ? 'auto' : 'smooth'});
@@ -200,10 +193,63 @@ function renderServices(){
   $('#svc-cards').innerHTML = SVC.map(([k, ic, img], i) => `<a href="#/services" class="svc"><img loading="lazy" src="${IMG(img, 800)}" alt=""><span class="svc-n">0${i + 1}</span><span class="svc-go">${icon('arrow', 20)}</span><div class="svc-b"><h3>${t(k)}</h3><p>${t(k + 'd')}</p></div></a>`).join('');
   $('#svc-list').innerHTML = SVC.map(([k, ic, img], i) => `<div class="srow" data-anim="up"><span class="num">0${i + 1}</span><div><span class="gic">${icon(ic, 22)}</span><h3 style="margin-top:18px">${t(k)}</h3><p>${t(k + 'd')}</p><div class="get">${icon('checkc', 18)}<span><b>${t('svc.get')}:</b> ${t(k + 'g')}</span></div></div><div class="pic"><img loading="lazy" data-speed="0.06" src="${IMG(img, 900)}" alt=""></div></div>`).join('');
 }
+/* Journey: a flight route from Colombo to Seoul with 7 stops */
+const JPATH = 'M70 236 C 200 250, 250 110, 360 118 S 520 236, 640 196 S 800 60, 930 70';
+let jIdx = -1, jP = 0, jLen = 0, jTween = 0, jTarget = 0;
 function renderJourney(){
-  $('#j-track').innerHTML = '<div class="j-line"></div>' + [1,2,3,4,5,6,7].map(i => `<article class="j-card ${i === 1 ? 'on' : ''}"><span class="gic">${icon(JICON[i - 1], 22)}</span><small>${fmt('j.step', {n:i})}</small><h3>${t('j' + i)}</h3><p>${t('j' + i + 'd')}</p><span class="j-num">0${i}</span></article>`).join('');
-  measure();
+  const st = $('#j-stage'); if(!st) return;
+  st.innerHTML = `<div class="j-map">
+      <svg class="j-svg" viewBox="0 0 1000 300" aria-hidden="true"><path class="j-trail" d="${JPATH}"/><path class="j-done" id="j-done" d="${JPATH}"/></svg>
+      <span class="j-end s"><b>CMB</b>Colombo</span><span class="j-end e"><b>ICN</b>Seoul</span>
+      ${[1,2,3,4,5,6,7].map(i => `<button class="j-node" data-j="${i - 1}" aria-label="${PK.esc(fmt('j.step', {n:i}) + ': ' + t('j' + i))}"><span>${i}</span><em>${PK.esc(t('j' + i))}</em></button>`).join('')}
+      <span class="j-plane" id="j-plane">${icon('plane', 24)}</span>
+    </div>
+    <div class="j-detail">
+      <div class="j-big" id="j-big" aria-hidden="true">01</div>
+      <div class="j-txt" id="j-txt" aria-live="polite"></div>
+      <div class="j-nav"><button class="j-btn" id="j-prev" aria-label="${t('j.prev')}">${icon('back', 20)}</button><div class="j-dots" id="j-dots">${[0,1,2,3,4,5,6].map(i => `<i data-j="${i}"></i>`).join('')}</div><button class="j-btn" id="j-next" aria-label="${t('j.next')}">${icon('arrow', 20)}</button></div>
+    </div>`;
+  const path = $('#j-done'); jLen = path.getTotalLength();
+  path.style.strokeDasharray = jLen;
+  $$('.j-node', st).forEach((n, i) => { const p = path.getPointAtLength(jLen * i / 6); n.style.left = (p.x / 10) + '%'; n.style.top = (p.y / 3) + '%'; n.classList.toggle('below', i % 2 === 1 || i === 6); });
+  jIdx = -1; setJourney(jP, true);
 }
+function setJourney(p, force){
+  jP = p; const path = $('#j-done'); if(!path) return;
+  path.style.strokeDashoffset = jLen * (1 - p);
+  const L = jLen * p, a = path.getPointAtLength(L), b = path.getPointAtLength(Math.min(jLen, L + 2)), c = path.getPointAtLength(Math.max(0, L - 2));
+  const ang = Math.atan2(b.y - c.y, b.x - c.x) * 180 / Math.PI;
+  const pl = $('#j-plane'); pl.style.left = (a.x / 10) + '%'; pl.style.top = (a.y / 3) + '%'; pl.style.transform = `translate(-50%,-50%) rotate(${ang + 45}deg)`;
+  const idx = Math.min(6, Math.round(p * 6));
+  if(idx === jIdx && !force) return;
+  jIdx = idx;
+  $$('.j-node').forEach((n, i) => { n.classList.toggle('done', i < idx); n.classList.toggle('on', i === idx); });
+  $$('#j-dots i').forEach((d, i) => d.classList.toggle('on', i === idx));
+  $('#j-prev').disabled = idx === 0; $('#j-next').disabled = idx === 6;
+  const big = $('#j-big'), txt = $('#j-txt'), n = idx + 1;
+  big.textContent = String(n).padStart(2, '0');
+  txt.innerHTML = `<span class="gic">${icon(JICON[idx], 22)}</span><small>${fmt('j.step', {n})}</small><h3>${PK.esc(t('j' + n))}</h3><p>${PK.esc(t('j' + n + 'd'))}</p>`;
+  [big, txt].forEach(el => { el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); });
+}
+const jPinned = () => innerWidth > 900 && !RM;
+function goJourney(idx){
+  idx = Math.max(0, Math.min(6, idx)); jTarget = idx;
+  if(jPinned()){
+    const jr = $('#journey'), top = jr.getBoundingClientRect().top + scrollY;
+    window.scrollTo({top: top + (jr.offsetHeight - innerHeight) * idx / 6 + 2, behavior: 'smooth'});
+    return;
+  }
+  cancelAnimationFrame(jTween);
+  const from = jP, to = idx / 6, t0 = performance.now(), dur = RM ? 1 : 900;
+  const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); setJourney(from + (to - from) * e); if(k < 1) jTween = requestAnimationFrame(step); else jTween = 0; };
+  jTween = requestAnimationFrame(step);
+}
+document.addEventListener('click', e => {
+  const n = e.target.closest('.j-node, #j-dots i'); if(n){ goJourney(+n.dataset.j); return; }
+  const base = jTween ? jTarget : jIdx;
+  if(e.target.closest('#j-prev')) goJourney(base - 1);
+  if(e.target.closest('#j-next')) goJourney(base + 1);
+});
 function renderFaq(){
   $('#faq').innerHTML = [1,2,3,4,5].map(i => `<div class="acc ${i === 1 ? 'open' : ''}"><button aria-expanded="${i === 1}"><span>${PK.esc(t('q' + i))}</span><span class="pm"></span></button><div class="body"><div>${PK.esc(t('a' + i))}</div></div></div>`).join('');
   const o = $('#faq .acc.open .body'); if(o) o.style.maxHeight = o.scrollHeight + 'px';
@@ -220,20 +266,44 @@ document.addEventListener('click', e => {
 let cityF = '';
 function uniCard(u, i){
   const c = PK.color(u.name);
-  return `<button class="uni pop" style="--c:${c};--i:${i}" data-uni="${u.id}"><div class="uni-top"><span class="crest">${icon('cap', 24)}</span><span class="badge amber">${t('badge.sample')}</span></div><div><h3>${PK.esc(uName(u))}</h3><span class="city">${icon('pin', 15)}${uCity(u.city)}</span></div><div class="lv">${u.levels.map(l => `<span class="badge teal">${t(lvKey[l])}</span>`).join('')}</div><span class="more">${t('uni.view')} ${icon('arrow', 16)}</span></button>`;
+  return `<button class="uni pop" style="--c:${c};--i:${i}" data-uni="${u.id}">
+    <span class="uni-ko" aria-hidden="true">${PK.esc(u.ko)}</span>
+    <div class="uni-top"><span class="mono">${PK.esc(u.abbr)}</span><span class="est"><small>${t('uni.est')}</small><b>${u.founded}</b></span></div>
+    <div><h3>${PK.esc(uName(u))}</h3><span class="city">${icon('pin', 15)}${PK.esc(u.district)}, ${uCity(u.city)}</span></div>
+    <div class="uni-tags"><span class="pill">${t('ut.' + u.type)}</span>${u.kli ? `<span class="pill kli">${icon('check', 13)}${t('uni.kli')}</span>` : ''}</div>
+    <p class="uni-known"><b>${t('uni.known')}</b> ${u.fields.map(uField).join(' · ')}</p>
+    <span class="more">${t('uni.view')} ${icon('arrow', 16)}</span></button>`;
 }
+let homeCity = '';
+function renderMetro(){
+  const m = $('#metro'); if(!m) return;
+  const cities = [...new Set(PK.unis.map(u => u.city))];
+  const st = [['', t('uni.all'), PK.unis.length], ...cities.map(c => [c, uCity(c), PK.unis.filter(u => u.city === c).length])];
+  m.innerHTML = '<i class="metro-line"></i>' + st.map(([v, l, n]) => `<button role="tab" aria-selected="${v === homeCity}" class="stn ${v === homeCity ? 'on' : ''}" data-hcity="${v}"><span class="dot"></span><b>${PK.esc(l)}</b><small>${n}</small></button>`).join('');
+}
+function renderHomeUnis(){
+  const g = $('#home-unis'); if(!g) return;
+  const list = PK.unis.filter(u => !homeCity || u.city === homeCity).slice(0, 6);
+  g.innerHTML = list.map(uniCard).join('');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-hcity]'); if(!b) return;
+  homeCity = b.dataset.hcity;
+  $$('#metro .stn').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); });
+  renderHomeUnis();
+});
 function renderUnis(){
   const cities = [...new Set(PK.unis.map(u => u.city))];
   $('#u-city').innerHTML = [['', t('uni.allc')], ...cities.map(c => [c, uCity(c)])].map(([v, l]) => `<button data-city="${v}" class="${v === cityF ? 'active' : ''}">${l}</button>`).join('');
   const l = $('#u-lvl'), lv = l.value;
   l.innerHTML = `<option value="">${t('uni.alll')}</option>` + Object.keys(lvKey).map(x => `<option value="${x}">${t(lvKey[x])}</option>`).join('');
   l.value = lv; filterUnis();
-  $('#home-unis').innerHTML = PK.unis.slice(0, 3).map(uniCard).join('').replace(/ pop/g, '');
+  renderMetro(); renderHomeUnis();
 }
 function filterUnis(){
   const q = $('#u-q').value.trim().toLowerCase(), lvl = $('#u-lvl').value;
   const list = PK.unis.filter(u => {
-    const hay = [u.name, PK.uniSi.names[u.name], u.city, PK.uniSi.cities[u.city], ...u.fields, ...u.fields.map(f => PK.uniSi.fields[f])].join(' ').toLowerCase();
+    const hay = [u.name, u.abbr, u.ko, u.district, PK.uniSi.names[u.name], u.city, PK.uniSi.cities[u.city], ...u.fields, ...u.fields.map(f => PK.uniSi.fields[f])].join(' ').toLowerCase();
     return (!q || hay.includes(q)) && (!cityF || u.city === cityF) && (!lvl || u.levels.includes(lvl));
   });
   $('#u-count').textContent = fmt('uni.found', {n:list.length});
@@ -245,9 +315,10 @@ $('#u-city').addEventListener('click', e => { const b = e.target.closest('[data-
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-uni]'); if(!b) return;
   const u = PK.unis.find(x => x.id === b.dataset.uni);
-  PK.modal(`<div class="modal-h"><div><span class="badge amber">${t('badge.sample')}</span><h3 style="margin-top:10px">${PK.esc(uName(u))}</h3></div><button class="btn btn-icon btn-ghost" data-close aria-label="${t('close')}">${icon('x', 20)}</button></div>
+  PK.modal(`<div class="modal-h"><div><span class="badge teal">${t('ut.' + u.type)} · ${t('uni.est')} ${u.founded}</span><h3 style="margin-top:10px">${PK.esc(uName(u))} <span style="font-weight:500;color:var(--muted);font-size:.8em">${PK.esc(u.ko)}</span></h3></div><button class="btn btn-icon btn-ghost" data-close aria-label="${t('close')}">${icon('x', 20)}</button></div>
   <div class="modal-b"><table class="tbl"><tbody>
-  <tr><td><b>${t('uni.loc')}</b></td><td>${uCity(u.city)}</td></tr>
+  <tr><td><b>${t('uni.loc')}</b></td><td>${PK.esc(u.district)}, ${uCity(u.city)}</td></tr>
+  <tr><td><b>${t('uni.web')}</b></td><td><a href="https://www.${u.web}" target="_blank" rel="noopener" style="color:var(--teal-700);font-weight:600">${u.web}</a></td></tr>
   <tr><td><b>${t('uni.lev')}</b></td><td>${u.levels.map(l => t(lvKey[l])).join(', ')}</td></tr>
   <tr><td><b>${t('uni.fld')}</b></td><td>${u.fields.map(uField).join(', ')}</td></tr>
   <tr><td><b>${t('uni.lang')}</b></td><td>${u.lang.map(x => t('l.' + x)).join(' / ')}</td></tr>
@@ -330,6 +401,9 @@ document.addEventListener('click', e => {
   document.body.classList.add('lang-fade');
   setTimeout(() => { PK.setLang(b.dataset.lang); document.body.classList.remove('lang-fade'); }, RM ? 0 : 180);
 }, true);
+
+/* Photos fade in when loaded (blurred preview shows first) */
+$$('.ph img').forEach(im => { const ok = () => im.classList.add('ld'); if(im.complete && im.naturalWidth) ok(); else im.addEventListener('load', ok); });
 
 /* ================= Loader & boot ================= */
 PK.applyLang(); renderAll();

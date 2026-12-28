@@ -58,6 +58,7 @@ function apply(c){
   const im = c.images || {};
   document.querySelectorAll('[data-cimg]').forEach(img => {
     const want = im[img.dataset.cimg] || PK.CMS.defaultImages[img.dataset.cimg];
+    if(im[img.dataset.cimg]) img.removeAttribute('srcset');
     if(want && img.getAttribute('src') !== want) img.setAttribute('src', want);
   });
   const ct = Object.assign({}, PK.CMS.defaultContact, c.contact || {});
