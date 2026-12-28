@@ -125,6 +125,11 @@ function onScroll(){
   $('#totop-ring').style.strokeDashoffset = 132 - 132 * p;
   if(RM) return;
   const pg = $('#p-' + current); if(!pg) return;
+  // Service photos drift inside their cards
+  $$('.svc-grid .svc img', pg).forEach(img => {
+    const r = img.parentElement.getBoundingClientRect(); if(r.bottom < -50 || r.top > vh + 50) return;
+    img.style.translate = `0 ${((r.top + r.height / 2) - vh / 2) * -.08}px`;
+  });
   // Parallax
   $$('[data-speed]', pg).forEach(img => {
     const r = img.parentElement.getBoundingClientRect(); if(r.bottom < -100 || r.top > vh + 100) return;
@@ -332,7 +337,7 @@ show(routeName());
 const root = document.documentElement;
 function finishLoader(){
   if(!root.classList.contains('is-loading')) { booted = true; return; }
-  $('#ld-bar').style.width = '100%';
+  $('#ld-bar').style.width = '100%'; $('#ld-num').textContent = '100';
   setTimeout(() => {
     $('#loader').classList.add('out');
     setTimeout(() => { root.classList.remove('is-loading'); booted = true; try{ sessionStorage.setItem('pk-loaded', '1'); }catch(e){} observe(); }, 1150);
@@ -341,10 +346,12 @@ function finishLoader(){
 if(root.classList.contains('is-loading')){
   // Hold hero animations until the curtain lifts
   $$('#p-home [data-anim]:not(.in), #p-home [data-split]').forEach(el => { el.classList.remove('in'); if(io) io.unobserve(el); });
-  let p = 0; const bar = $('#ld-bar'), iv = setInterval(() => { p = Math.min(90, p + Math.random() * 22); bar.style.width = p + '%'; }, 160);
+  let p = 0; const bar = $('#ld-bar'), iv = setInterval(() => { p = Math.min(90, p + Math.random() * 22); bar.style.width = p + '%'; $('#ld-num').textContent = Math.round(p); }, 160);
   const done = () => { clearInterval(iv); finishLoader(); };
   let fired = false; const once = () => { if(!fired){ fired = true; done(); } };
-  window.addEventListener('load', () => setTimeout(once, 300));
-  setTimeout(once, 1600);
+  // Show the intro for at least ~1.3s, at most ~2.4s
+  const t0 = Date.now(), afterLoad = () => setTimeout(once, Math.max(300, 1300 - (Date.now() - t0)));
+  if(document.readyState === 'complete') afterLoad(); else window.addEventListener('load', afterLoad);
+  setTimeout(once, 2400);
 } else { booted = true; }
 })();

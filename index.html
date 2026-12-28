@@ -16,13 +16,20 @@
 <script>try{if(!sessionStorage.getItem('pk-loaded')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('is-loading')}catch(e){}</script>
 </head>
 <body>
-<!-- Loader (brand only, no text) -->
+<!-- Loader -->
 <div class="loader" id="loader" aria-hidden="true">
+  <div class="ld-cols"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="ld-glow"></div>
   <div class="ld-in">
-    <img class="ld-logo" src="assets/logo-emblem-192.png" alt="" width="120" height="120">
-    <div class="ld-bar"><i id="ld-bar"></i></div>
+    <div class="ld-orbit">
+      <span class="ld-ring r2"><i></i></span><span class="ld-ring"><i></i></span>
+      <img class="ld-logo" src="assets/logo-emblem-192.png" alt="" width="112" height="112">
+    </div>
+    <div class="ld-word"><b>Planet K</b><small>EDUCATION</small></div>
   </div>
-  <div class="ld-curtain"></div>
+  <div class="ld-count"><b id="ld-num">0</b><span>%</span></div>
+  <div class="ld-tag">Sri Lanka &rarr; South Korea</div>
+  <div class="ld-bar"><i id="ld-bar"></i></div>
 </div>
 <div class="wipe" id="wipe" aria-hidden="true"><img src="assets/logo-emblem-192.png" alt="" width="64" height="64"></div>
 <div class="sprog" id="sprog" aria-hidden="true"></div>
