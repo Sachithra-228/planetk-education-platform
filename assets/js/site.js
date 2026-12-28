@@ -80,7 +80,7 @@ function route(){
   const r = routeName();
   if(!booted || RM || r === current){ show(r); return; }
   const w = $('#wipe'); w.className = 'wipe cover';
-  setTimeout(() => { show(r); w.className = 'wipe cover leave'; setTimeout(() => { w.className = 'wipe'; }, 600); }, 520);
+  setTimeout(() => { show(r); w.className = 'wipe cover leave'; setTimeout(() => { w.className = 'wipe'; }, 760); }, 640);
 }
 window.addEventListener('hashchange', route);
 document.addEventListener('click', e => {
@@ -96,6 +96,7 @@ const hdr = $('#hdr'); let lastY = 0;
 function moveInk(target){
   const ink = $('#navink'), a = target || $('.nav a.active');
   if(!ink) return;
+  $$('.nav a').forEach(x => x.classList.toggle('inked', x === a));
   if(!a || getComputedStyle($('.nav')).display === 'none'){ ink.style.opacity = 0; return; }
   ink.style.opacity = 1; ink.style.width = a.offsetWidth + 'px'; ink.style.transform = `translateX(${a.offsetLeft}px)`;
 }
@@ -135,6 +136,12 @@ function onScroll(){
     const r = img.parentElement.getBoundingClientRect(); if(r.bottom < -100 || r.top > vh + 100) return;
     img.style.transform = `translate3d(0,${((r.top + r.height / 2) - vh / 2) * +img.dataset.speed}px,0)`;
   });
+  if(current === 'services'){
+    const steps = $$('.sv-step'); let best = 0, bd = 1e9;
+    steps.forEach((s, i) => { const r = s.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - vh * .45); if(d < bd){ bd = d; best = i; } });
+    if(steps.length) setSv(best);
+    const l = $('#svc-list'); if(l){ const r = l.getBoundingClientRect(); $('#sv-bar').style.transform = `scaleY(${Math.min(1, Math.max(0, (vh * .45 - r.top) / r.height))})`; }
+  }
   if(current !== 'home') return;
   // Hero fade/scale on scroll
   const hin = $('.hero-in'); if(y < vh){ hin.style.transform = `translateY(${y * .25}px)`; hin.style.opacity = 1 - y / (vh * .85); }
@@ -189,9 +196,18 @@ function renderMarquee(){
 function renderStatement(){
   const st = $('#stmt'); st.innerHTML = t('stmt').split(' ').map(w => `<span class="w">${PK.esc(w)}</span>`).join(' ');
 }
+let svIdx = 0;
+function setSv(i){
+  if(i === svIdx) return; svIdx = i;
+  $$('#sv-frame img').forEach((im, k) => im.classList.toggle('on', k === i));
+  $$('.sv-step').forEach((s, k) => s.classList.toggle('on', k === i));
+  $('#sv-num').textContent = String(i + 1).padStart(2, '0');
+}
+document.addEventListener('click', e => { const s = e.target.closest('.sv-step'); if(!s || s.classList.contains('on')) return; window.scrollTo({top: s.getBoundingClientRect().top + scrollY - innerHeight * .3, behavior: RM ? 'auto' : 'smooth'}); });
 function renderServices(){
   $('#svc-cards').innerHTML = SVC.map(([k, ic, img], i) => `<a href="#/services" class="svc"><img loading="lazy" src="${IMG(img, 800)}" alt=""><span class="svc-n">0${i + 1}</span><span class="svc-go">${icon('arrow', 20)}</span><div class="svc-b"><h3>${t(k)}</h3><p>${t(k + 'd')}</p></div></a>`).join('');
-  $('#svc-list').innerHTML = SVC.map(([k, ic, img], i) => `<div class="srow" data-anim="up"><span class="num">0${i + 1}</span><div><span class="gic">${icon(ic, 22)}</span><h3 style="margin-top:18px">${t(k)}</h3><p>${t(k + 'd')}</p><div class="get">${icon('checkc', 18)}<span><b>${t('svc.get')}:</b> ${t(k + 'g')}</span></div></div><div class="pic"><img loading="lazy" data-speed="0.06" src="${IMG(img, 900)}" alt=""></div></div>`).join('');
+  $('#sv-frame').innerHTML = SVC.map(([k, ic, img], i) => `<img class="${i === svIdx ? 'on' : ''}" loading="${i ? 'lazy' : 'eager'}" src="${IMG(img, 1100)}" alt="">`).join('');
+  $('#svc-list').innerHTML = SVC.map(([k, ic, img], i) => `<article class="sv-step ${i === svIdx ? 'on' : ''}" data-sv="${i}"><img class="sv-pic" loading="lazy" src="${IMG(img, 800)}" alt=""><span class="sv-n">0${i + 1}</span><span class="gic">${icon(ic, 22)}</span><h3>${t(k)}</h3><p>${t(k + 'd')}</p><div class="get">${icon('checkc', 18)}<span><b>${t('svc.get')}:</b> ${t(k + 'g')}</span></div></article>`).join('');
 }
 /* Journey: a flight route from Colombo to Seoul with 7 stops */
 const JPATH = 'M70 236 C 200 250, 250 110, 360 118 S 520 236, 640 196 S 800 60, 930 70';
@@ -349,17 +365,14 @@ document.addEventListener('click', e => {
   <div class="modal-f"><button class="btn btn-outline" data-close>${t('ok')}</button><a class="btn btn-primary" href="#/contact" data-close>${t('uni.ask')}</a></div>`);
 });
 
-/* Courses tabs with sliding ink */
-function moveCtab(){
-  const b = $('#c-tabs button.active'), ink = $('#ctab-ink'); if(!b || !ink) return;
-  ink.style.width = b.offsetWidth + 'px'; ink.style.height = b.offsetHeight + 'px'; ink.style.top = b.offsetTop + 'px'; ink.style.transform = `translateX(${b.offsetLeft}px)`;
+/* Courses: expanding photo panels */
+function moveCtab(){}
+function openCx(p){
+  $$('#cx .cx-p').forEach(x => { const on = x === p; x.classList.toggle('on', on); x.setAttribute('aria-expanded', on); });
 }
-$('#c-tabs').addEventListener('click', e => {
-  const b = e.target.closest('button'); if(!b) return;
-  $$('#c-tabs button').forEach(x => { x.classList.toggle('active', x === b); x.setAttribute('aria-selected', x === b); });
-  $$('[data-panel]').forEach(p => p.classList.toggle('active', p.dataset.panel === b.dataset.tab));
-  moveCtab();
-});
+document.addEventListener('click', e => { const p = e.target.closest('.cx-p'); if(p) openCx(p); });
+document.addEventListener('keydown', e => { const p = e.target.closest && e.target.closest('.cx-p'); if(p && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); openCx(p); } });
+if(FINE) document.addEventListener('mouseover', e => { const p = e.target.closest && e.target.closest('.cx-p'); if(p && !p.classList.contains('on')) openCx(p); });
 
 /* ================= Enquiry form ================= */
 const form = $('#enq');
@@ -374,15 +387,35 @@ function validate(){
   chk($('#f-consent'), $('#f-consent').checked);
   return ok;
 }
+function formProgress(){
+  const done = [$('#f-name').value.trim().length > 1, phoneOk($('#f-phone').value), !!$('input[name=lvl]:checked'), !!$('#f-intake').value, $('#f-consent').checked].filter(Boolean).length;
+  $('#fprog-bar').style.transform = `scaleX(${done / 5})`;
+  $('#fprog-txt').textContent = done === 5 ? t('fp.ok') : fmt('fp.n', {n: done, t: 5});
+  $('.fprog').classList.toggle('full', done === 5);
+}
+form.addEventListener('input', formProgress); form.addEventListener('change', formProgress);
+document.addEventListener('pk:lang', formProgress);
+$('#topics').addEventListener('click', e => {
+  const b = e.target.closest('[data-topic]'); if(!b) return;
+  b.classList.toggle('on');
+  const picked = $$('#topics button.on').map(x => x.textContent);
+  const msg = $('#f-msg'), base = msg.value.replace(/^I want to ask about:[^\n]*\n?/, '');
+  msg.value = (picked.length ? 'I want to ask about: ' + picked.join(', ') + '\n' : '') + base;
+});
 form.addEventListener('input', e => { const f = e.target.closest('.field'); if(f && f.classList.contains('invalid')) validate(); });
 form.addEventListener('change', e => { const f = e.target.closest('.field'); if(f && f.classList.contains('invalid')) validate(); });
 let lastEnq = null;
+function waLink(){
+  const lv = $('input[name=lvl]:checked'), num = ($('.wa-fab') && $('.wa-fab').href.split('wa.me/')[1]) || '94711538677';
+  const txt = `Hello Planet K, I sent an enquiry (${lastEnq.ref}).\nName: ${lastEnq.name}\nInterest: ${lv ? lv.nextElementSibling.textContent : ''}\nIntake: ${$('#f-intake').selectedOptions[0].text}` + ($('#f-msg').value.trim() ? `\n${$('#f-msg').value.trim()}` : '');
+  return `https://wa.me/${num}?text=${encodeURIComponent(txt)}`;
+}
 function renderOk(){
   if(!lastEnq) return;
   const lv = $('input[name=lvl]:checked'), lvText = lv ? lv.nextElementSibling.textContent : '';
   $('#enq-ok').innerHTML = `<div class="tick">${icon('check', 40)}</div><h3>${t('f.ok')}</h3><p style="color:var(--muted);margin:6px 0">${t('f.okp')}</p><span class="ref">${t('f.ref')}: ${lastEnq.ref}</span>
   <div class="sumbox"><div><span>${t('f.name')}</span><b>${PK.esc(lastEnq.name)}</b></div><div><span>${t('f.level')}</span><b>${lvText}</b></div><div><span>${t('f.intake')}</span><b>${$('#f-intake').selectedOptions[0].text}</b></div>${lastEnq.src ? `<div><span>${t('f.src')}</span><b>${PK.esc(lastEnq.src)}</b></div>` : ''}</div>
-  <button class="btn btn-outline" style="margin-top:20px" id="enq-again">${t('f.another')}</button>`;
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px"><a class="btn btn-wa" id="enq-wa" target="_blank" rel="noopener" href="${waLink()}">${icon('chat', 18)} ${t('f.wa')}</a><button class="btn btn-outline" id="enq-again">${t('f.another')}</button></div>`;
 }
 form.addEventListener('submit', e => {
   e.preventDefault();
@@ -391,7 +424,7 @@ form.addEventListener('submit', e => {
   lastEnq = {ref:'2026-' + Math.floor(1000 + Math.random() * 9000), name:$('#f-name').value, src:q.get('utm_source')};
   renderOk(); form.hidden = true; $('#enq-ok').hidden = false;
 });
-document.addEventListener('click', e => { if(e.target.closest('#enq-again')){ form.reset(); lastEnq = null; form.hidden = false; $('#enq-ok').hidden = true; $('#enq-ok').innerHTML = ''; } });
+document.addEventListener('click', e => { if(e.target.closest('#enq-again')){ form.reset(); $$('#topics button').forEach(b => b.classList.remove('on')); formProgress(); lastEnq = null; form.hidden = false; $('#enq-ok').hidden = true; $('#enq-ok').innerHTML = ''; } });
 
 /* ================= Prototype switcher labels ================= */
 function relabelProto(){
@@ -423,6 +456,8 @@ document.addEventListener('click', e => {
   document.body.classList.add('lang-fade');
   setTimeout(() => { PK.setLang(b.dataset.lang); document.body.classList.remove('lang-fade'); }, RM ? 0 : 180);
 }, true);
+
+formProgress();
 
 /* Photos fade in when loaded (blurred preview shows first) */
 $$('.ph img').forEach(im => { const ok = () => im.classList.add('ld'); if(im.complete && im.naturalWidth) ok(); else im.addEventListener('load', ok); });

@@ -195,6 +195,11 @@ D('cta.allunis','All universities','All universities'); D('uni.all','All','All')
 D('uni.est','Est.','Est.'); D('uni.type','Type','Type'); D('uni.campus','Campus','Campus'); D('uni.web','Official website','Official website');
 D('uni.kli','Korean language institute','Korean language institute'); D('uni.known','Known for','Known for');
 D('ut.National','National','National'); D('ut.Private','Private','Private'); D('ut.Research','National research','National research');
+/* Contact extras */
+D('f.topics','I want to ask about','I want to ask about');
+D('tp1','Korean language course','Korean language course'); D('tp2','A degree','A degree'); D('tp3','Scholarships','Scholarships'); D('tp4','Costs','Costs'); D('tp5','Visa documents','Visa documents');
+D('fp.n','{n} of {t} done','{n} of {t} done'); D('fp.ok','Ready to send','Ready to send');
+D('f.wa','Also send on WhatsApp','Also send on WhatsApp');
 PK.addDict(E, S);
 
 /* Sinhala data for the sample university list */
