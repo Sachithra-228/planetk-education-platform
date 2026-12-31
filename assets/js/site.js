@@ -16,7 +16,9 @@ const SVC = [
   ['s3','file','photo-1501504905252-473c47e087f8'],
   ['s4','shieldcheck','photo-1434030216411-0b793f4b4173'],
   ['s5','award','photo-1498243691581-b145c3f54a5a'],
-  ['s6','plane','photo-1436491865332-7a61a109cc05']
+  ['s7','file','photo-1450101499163-c8848c66ca85'],
+  ['s6','plane','photo-1436491865332-7a61a109cc05'],
+  ['s8','home','photo-1555854877-bab0e564b8d5']
 ];
 const JICON = ['chat','user','search','file','checkc','shieldcheck','plane'];
 const SLIDES = ['cap.1','cap.2','cap.3','cap.4'];
@@ -44,12 +46,12 @@ function splitAll(root=document){
 /* ================= Reveal observer ================= */
 let io;
 function observe(root=document){
-  const els = $$('[data-anim]:not(.in),[data-split]:not(.in),.facts:not(.counted)', root);
-  if(RM || !('IntersectionObserver' in window)){ els.forEach(e => { e.classList.add('in'); if(e.classList.contains('facts')) countUp(e); }); return; }
+  const els = $$('[data-anim]:not(.in),[data-split]:not(.in),.facts:not(.counted),.results:not(.counted)', root);
+  if(RM || !('IntersectionObserver' in window)){ els.forEach(e => { e.classList.add('in'); if(e.matches('.facts,.results')) countUp(e); }); return; }
   io = io || new IntersectionObserver(es => es.forEach(en => {
     if(!en.isIntersecting) return;
     const el = en.target; el.classList.add('in'); io.unobserve(el);
-    if(el.classList.contains('facts')) countUp(el);
+    if(el.matches('.facts,.results')) countUp(el);
     if(el.dataset.anim === 'stagger') setTimeout(() => el.classList.add('done'), 1400);
   }), {threshold:.14, rootMargin:'0px 0px -6% 0px'});
   els.forEach(e => io.observe(e));
@@ -282,13 +284,14 @@ document.addEventListener('click', e => {
 let cityF = '';
 /* Korea scenes used as hover previews (city atmosphere, not campus photos) */
 const UPICS = ['photo-1546874177-9e664107314e','photo-1548115184-bc6544d06a58','photo-1535189043414-47a3c49a0bed','photo-1506816561089-5cc37b3aa9b0','photo-1601621915196-2621bfb0cd6e','photo-1517154421773-0529f29ea451'];
-const uPic = u => IMG(UPICS[(parseInt(u.id.slice(1), 10) - 1) % UPICS.length], 640);
+const uPic = u => u.pic || IMG(UPICS[0], 640);
+const uLv = u => [u.ug.length ? "Bachelor's" : '', u.pg.length ? "Master's" : '', u.d4 ? 'D-4 Korean' : ''].filter(Boolean).join(' · ') || t('uni.partner');
 function uniCard(u, i){
   return `<button class="urow" style="--i:${i}" data-uni="${u.id}" data-pic="${uPic(u)}">
     <span class="u-year" aria-label="${t('uni.est')} ${u.founded}">${u.founded}</span>
     <span class="u-name"><b>${PK.esc(uName(u))}</b><small lang="ko">${PK.esc(u.ko)}</small></span>
     <span class="u-where">${PK.esc(u.district.replace(/ \(.*\)/, ''))}, ${uCity(u.city)}</span>
-    <span class="u-tags">${t('ut.' + u.type)}${u.kli ? ' · ' + t('uni.kli') : ''}</span>
+    <span class="u-tags">${uLv(u)}</span>
     <span class="u-go">${icon('arrow', 20)}</span></button>`;
 }
 let homeCity = '';
@@ -341,7 +344,7 @@ function renderUnis(){
 function filterUnis(){
   const q = $('#u-q').value.trim().toLowerCase(), lvl = $('#u-lvl').value;
   const list = PK.unis.filter(u => {
-    const hay = [u.name, u.abbr, u.ko, u.district, PK.uniSi.names[u.name], u.city, PK.uniSi.cities[u.city], ...u.fields, ...u.fields.map(f => PK.uniSi.fields[f])].join(' ').toLowerCase();
+    const hay = [u.name, u.abbr, u.ko, u.district, u.city, ...u.ug, ...u.pg, u.d4 ? 'D-4 Korean language' : ''].join(' ').toLowerCase();
     return (!q || hay.includes(q)) && (!cityF || u.city === cityF) && (!lvl || u.levels.includes(lvl));
   });
   $('#u-count').textContent = fmt('uni.found', {n:list.length});
@@ -353,14 +356,13 @@ $('#u-city').addEventListener('click', e => { const b = e.target.closest('[data-
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-uni]'); if(!b) return;
   const u = PK.unis.find(x => x.id === b.dataset.uni);
-  PK.modal(`<div class="modal-h"><div><span class="badge teal">${t('ut.' + u.type)} · ${t('uni.est')} ${u.founded}</span><h3 style="margin-top:10px">${PK.esc(uName(u))} <span style="font-weight:500;color:var(--muted);font-size:.8em">${PK.esc(u.ko)}</span></h3></div><button class="btn btn-icon btn-ghost" data-close aria-label="${t('close')}">${icon('x', 20)}</button></div>
-  <div class="modal-b"><table class="tbl"><tbody>
-  <tr><td><b>${t('uni.loc')}</b></td><td>${PK.esc(u.district)}, ${uCity(u.city)}</td></tr>
-  <tr><td><b>${t('uni.web')}</b></td><td><a href="https://www.${u.web}" target="_blank" rel="noopener" style="color:var(--teal-700);font-weight:600">${u.web}</a></td></tr>
-  <tr><td><b>${t('uni.lev')}</b></td><td>${u.levels.map(l => t(lvKey[l])).join(', ')}</td></tr>
-  <tr><td><b>${t('uni.fld')}</b></td><td>${u.fields.map(uField).join(', ')}</td></tr>
-  <tr><td><b>${t('uni.lang')}</b></td><td>${u.lang.map(x => t('l.' + x)).join(' / ')}</td></tr>
-  <tr><td><b>${t('uni.int')}</b></td><td>${u.intakes.map(x => t(x.toLowerCase())).join(' · ')}</td></tr></tbody></table>
+  const list = (k, arr, req) => arr.length ? `<div class="um-c"><h4>${t(k)}</h4><ul>${arr.map(x => `<li>${PK.esc(x)}</li>`).join('')}</ul><p class="um-r">${icon('info', 15)}<span>${req}</span></p></div>` : '';
+  const none = !u.ug.length && !u.pg.length && !u.d4;
+  PK.modal(`${u.pic ? `<div class="um-pic"><img src="${u.pic}" alt=""></div>` : ''}<div class="modal-h"><div><span class="badge teal">${t('uni.partner')} · ${t('uni.est')} ${u.founded}</span><h3 style="margin-top:10px">${PK.esc(u.name)} <span style="font-weight:500;color:var(--muted);font-size:.8em">${PK.esc(u.ko)}</span></h3><p class="um-loc">${icon('pin', 16)} ${PK.esc(u.district)}, ${PK.esc(u.city)} · <a href="https://www.${u.web}" target="_blank" rel="noopener">${u.web}</a></p></div><button class="btn btn-icon btn-ghost" data-close aria-label="${t('close')}">${icon('x', 20)}</button></div>
+  <div class="modal-b">
+  <div class="um-grid">${list('uni.ug', u.ug, t('uni.rug'))}${list('uni.pg', u.pg, u.pgreq || t('uni.rpg'))}${u.d4 ? `<div class="um-c d4"><h4>${t('uni.d4')}</h4><p class="um-r">${icon('info', 15)}<span>${t('uni.rd4')}</span></p></div>` : ''}</div>
+  ${none ? `<p class="note">${icon('info', 18)}<span>${t('uni.asknow')}</span></p>` : ''}
+  ${u.extra ? `<div class="um-x"><div><h4>${icon('award', 18)} ${t('uni.sch')}</h4><p>${t('uni.schd')}</p></div><div><h4>${icon('home', 18)} ${t('uni.dorm')}</h4><p>${t('uni.dormd')}</p></div><div><h4>${icon('cal', 18)} ${t('uni.fall')}</h4><p>${t('uni.falld')}</p></div></div>` : ''}
   <p class="note" style="margin-top:16px">${icon('info', 18)}<span>${t('uni.warn')}</span></p></div>
   <div class="modal-f"><button class="btn btn-outline" data-close>${t('ok')}</button><a class="btn btn-primary" href="#/contact" data-close>${t('uni.ask')}</a></div>`);
 });

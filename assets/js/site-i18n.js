@@ -200,6 +200,74 @@ D('f.topics','I want to ask about','I want to ask about');
 D('tp1','Korean language course','Korean language course'); D('tp2','A degree','A degree'); D('tp3','Scholarships','Scholarships'); D('tp4','Costs','Costs'); D('tp5','Visa documents','Visa documents');
 D('fp.n','{n} of {t} done','{n} of {t} done'); D('fp.ok','Ready to send','Ready to send');
 D('f.wa','Also send on WhatsApp','Also send on WhatsApp');
+
+/* ===== Real content from the Planet K company profile (Dec 2026). English only; overrides the drafts above. ===== */
+const R = (k, en) => { E[k] = en; S[k] = en; };
+R('about.p','A reputed Korean student agency guiding Sri Lankan students toward quality higher education in South Korea. We specialise in university placements, Korean language programmes and complete student visa assistance.');
+R('missiond','To provide reliable guidance, ethical counselling and end-to-end support that ensures student success, from application to graduation.');
+R('visiond','To become Sri Lanka\u2019s leading gateway for students aspiring to study in South Korea.');
+R('ft.d','A Korean student agency guiding Sri Lankan students to study in South Korea. Branches in Panadura, Matara and Ulsan.');
+R('ft.tbc','Head branch: No. 571, Galle Road, Panadura');
+/* Services (8, as in the profile) */
+R('s1','Free student consultation'); R('s1d','Talk through your goals, qualifications and options with a counsellor, free of charge.'); R('s1g','A clear picture of your options, costs and next steps.');
+R('s2','University & programme selection'); R('s2d','Choose the right partner university and programme for your goals, results and budget.'); R('s2g','A shortlist with requirements and intake dates for each programme.');
+R('s3','Application processing'); R('s3d','We prepare, check and submit your university application.'); R('s3g','A complete application pack, submitted and tracked to the result.');
+R('s4','Korean student visa assistance'); R('s4d','Step-by-step help with your D-2 or D-4 student visa application.'); R('s4g','A visa checklist and organised documents ready for submission.');
+R('s5','Scholarship guidance'); R('s5d','Find the scholarships you qualify for and apply on time.'); R('s5g','Scholarship options, language-score targets and deadlines.');
+R('s7','Document preparation'); R('s7d','Certificates, translations, bank statements and every document your file needs.'); R('s7g','A complete, correctly ordered document file.');
+R('s6','Pre-departure briefing'); R('s6d','Practical briefing on travel, arrival, rules and student life in Korea.'); R('s6g','A pre-departure session and arrival checklist.');
+R('s8','Accommodation support'); R('s8d','Help arranging a dormitory or housing before you arrive.'); R('s8g','Accommodation arranged and confirmed before you fly.');
+/* Boarding-pass facts */
+R('pass.l1','Partner universities'); R('fact1','universities across Korea, from Seoul to Busan');
+R('pass.l2','Visa approvals'); R('fact2','student visas approved for the March 2026 intake');
+R('pass.l3','Intakes'); R('fact3','intakes a year – March and September');
+R('pass.l4','Branches'); R('fact4','branches – Panadura, Matara and Ulsan (Korea)');
+/* Universities */
+R('home.u.h','Our partner universities'); R('home.u.p','Planet K works with 10+ universities across South Korea. Pick a city to see who is there.');
+R('uni.h','Partner universities'); R('uni.p','Universities Planet K works with, with the courses currently available through us.');
+R('uni.ug',"Bachelor's degrees"); R('uni.pg',"Master's degrees"); R('uni.d4','D-4 Korean Language Training Program');
+R('uni.req','Requirements'); R('uni.rug',"Pass the A/Ls, and IELTS 5.5 or TOPIK 3"); R('uni.rpg',"Bachelor's degree, and IELTS 5.5 or TOPIK 3"); R('uni.rd4','Studied up to A/Ls');
+R('uni.asknow','Ask us about the programmes currently available at this university.');
+R('uni.sch','Scholarships'); R('uni.dorm','Dormitory');
+R('uni.schd',"Bachelor's: 100% for the first semester with IELTS 6.5 or above, 50% with IELTS 6.0. Master's: 30–50% for the 1st–2nd semesters (higher rate for students who meet the language criteria).");
+R('uni.dormd','1,142,000 – 1,488,500 KRW per semester (4 months), including 100 meals and deposit. Subject to change.');
+R('uni.fall','Fall intake dates');
+R('uni.falld','Round 1: apply Feb–Mar, interview Apr, tuition May. Round 2: apply Apr–May, interview Jun, tuition Jul. Semester starts in September.');
+R('uni.partner','Partner');
+/* Courses */
+R('t.kld','The D-4 Korean Language Training Program at partner universities such as BUFS, Ansan and Dongshin – a common first step toward a degree. Requirement: studied up to A/Ls.');
+R('t.ugd',"Bachelor's degrees in business, hospitality, IT, engineering and more. Usually requires passing the A/Ls and IELTS 5.5 or TOPIK 3.");
+R('t.pgd',"Master's degrees in business, IT, engineering, education and more. Usually requires a Bachelor's degree and IELTS 5.5 or TOPIK 3.");
+R('t.scd',"Partner universities offer tuition scholarships. For example, Dong-Eui University offers up to 100% for the first semester of a Bachelor's degree with IELTS 6.5 or above.");
+R('x.topik','TOPIK 3 (Korean)'); R('x.ielts','IELTS 5.5 (English)');
+R('tl.h','Example: September (fall) intake timeline');
+R('tl1','February – March'); R('tl1d','Round 1: application & documents');
+R('tl2','April'); R('tl2d','Interview');
+R('tl3','May'); R('tl3d','Tuition fee payment');
+R('tl4','April – July'); R('tl4d','Round 2: apply, interview, pay');
+R('tl5','September'); R('tl5d','Semester starts in Korea');
+/* FAQ */
+R('a2',"Most partner degree programmes ask for IELTS 5.5 or TOPIK level 3. The D-4 Korean language programme only requires that you studied up to A/Ls.");
+R('a3','Partner universities take students in March (spring) and September (fall). For a September start, applications usually open in February.');
+/* Stories */
+R('st.h','Student success stories'); R('st.p','Helping Sri Lankan students reach Korea since 2020.');
+R('st.r1','Student visas approved'); R('st.r1d','September 2025 intake'); R('st.r2d','March 2026 intake');
+R('st.since','Since 2020'); R('st.more','Student stories will be added here with each student\u2019s written consent.');
+/* Leadership */
+R('ld.p','Meet the person who leads Planet K Education.');
+R('ld.role','Director'); R('ld.t','Mrs. Nishari Vidanapathirana');
+R('ld.q','I believe education is the passport that turns dreams into global realities.');
+R('ld.edu','Qualifications');
+R('ld.e1','Ph.D. (Reading)'); R('ld.e2','Master of Science in Global Business Administration – Kyungsung University, Korea');
+R('ld.e3','Bachelor of Information & Communication Technology – University of Colombo School of Computing');
+/* Locations */
+R('loc.p','Visit our branches in Sri Lanka, or our head branch in Korea.');
+R('loc.hb','Head branch'); R('loc.2b','2nd branch'); R('loc.kb','Head branch · Korea');
+R('loc.pan','Panadura'); R('loc.mat','Matara'); R('loc.uls','Ulsan, South Korea');
+R('loc.pana','No. 571, Galle Road, Panadura'); R('loc.mata','No. 23/2/1, Sri Rathnapala Mawatha, Nupe, Matara'); R('loc.ulsa','Ulsan, South Korea');
+R('loc.dir','Get directions'); R('loc.ph','Inside our offices');
+/* Contact */
+R('ci.call','Call us'); R('ci.calls','071 153 8677 · 071 335 8677 · 077 853 8677'); R('ci.kr','Korea office'); R('ci.krs','Ulsan, South Korea');
 PK.addDict(E, S);
 
 /* Sinhala data for the sample university list */
